@@ -185,13 +185,13 @@ const TOPICS={
   ["avec","with","🤝"],["ensemble","together","👫"],["parce que","because"],["la mode","fashion / style","👗"],["le groupe","band / group","🎸"],["dans","in","📦"],
   ["il y a","there is / there are"],["il n'y a pas de","there is no / there are no"],
   ["qui ?","who?"],["comment ?","how?"],["quand ?","when?","⏰"],["où ?","where?","📍"],["pourquoi ?","why?"],["qu'est-ce que… ?","what…?"],["est-ce que… ?","do you…? (yes/no question)"]]},
- nat:{name:"Nationalités & pays (18–20 Nov)",ic:"🌍",items:[
+ nat:{name:"Nationalités & pays (18 Nov – 4 Dec)",ic:"🌍",items:[
   ["russe","Russian","🇷🇺"],["suisse","Swiss","🇨🇭"],["belge","Belgian","🇧🇪"],["français","French (boy)","🇫🇷"],["française","French (girl)","🇫🇷"],
-  ["anglais","English (boy)","🇬🇧"],["néerlandais","Dutch (boy)","🇳🇱"],["japonais","Japanese (boy)","🇯🇵"],["indien","Indian (boy)","🇮🇳"],["indienne","Indian (girl)","🇮🇳"],["pakistanais","Pakistani (boy)","🇵🇰"],
+  ["anglais","English (boy)","🇬🇧"],["néerlandais","Dutch (boy)","🇳🇱"],["japonais","Japanese (boy)","🇯🇵"],["indien","Indian (boy)","🇮🇳"],["indienne","Indian (girl)","🇮🇳"],["pakistanais","Pakistani (boy)","🇵🇰"],["sénégalais","Senegalese (boy)","🇸🇳"],["sénégalaise","Senegalese (girl)","🇸🇳"],
   ["la Russie","Russia (the country)"],["la France","France (the country)"],["les Pays-Bas","the Netherlands (the country)"],
   ["un garçon","a boy","👦"],["une fille","a girl","👧"],["un élève","a pupil (boy)","🎒"],["une élève","a pupil (girl)","🎒"],
   ["le nom","surname (last name)"],["le prénom","first name"],["l'âge","age"],["le pays","country","🌍"],["la ville","city / town","🏙️"],
-  ["je suis","I am"],["J'habite à Rotterdam.","I live in Rotterdam.","🏠"],["Je parle anglais.","I speak English.","🗣️"],["Elle a onze ans.","She is eleven."]]}
+  ["je suis","I am"],["J'habite à Rotterdam.","I live in Rotterdam.","🏠"],["Je parle anglais.","I speak English.","🗣️"],["Elle a onze ans.","She is eleven."],["Il s'appelle Abdou.","His name is Abdou."],["J'écoute de la musique.","I listen to music.","🎧"],["Je regarde la télé.","I watch TV.","📺"]]}
 };
 Object.values(TOPICS).forEach(t=>t.items=t.items.map(([de,en,e])=>({de,en,e:e||""})));
 
@@ -224,7 +224,7 @@ const SENT=[ // [person, verb, before, after] — the school test: tu joues, nou
  [0,"adorer","J'","les bonbons."],[3,"parler","Nous","français."],[4,"jouer","Vous","ensemble ?"],[5,"avoir","Elles","trois trousses."],[3,"avoir","Nous","un chat."],
 [0,"être","Je","un garçon."],[1,"être","Tu","suisse ?"],[2,"être","Elle","indienne."],[3,"être","Nous","russes."],[4,"être","Vous","français ?"],[5,"être","Ils","belges."],
  [0,"être","Je","élève à RISS."],[2,"être","Il","néerlandais."],[0,"habiter","J'","à Rotterdam."],[2,"habiter","Elle","à Paris."],[1,"habiter","Tu","où ?"],[3,"habiter","Nous","à Rotterdam."],
- [0,"parler","Je","anglais."],[2,"parler","Il","néerlandais et anglais."],[2,"avoir","Elle","onze ans."],
+ [0,"parler","Je","anglais."],[2,"parler","Il","néerlandais et anglais."],[2,"avoir","Elle","onze ans."],[0,"écouter","J'","de la musique."],[0,"regarder","Je","un film."],[2,"regarder","Il","le match."],[1,"regarder","Tu","la télé ?"],[2,"écouter","Abdou","le prof."],
 [2,"jouer","Elle","avec ses copines."],[4,"regarder","Vous","la télé ?"],[5,"aimer","Ils","la pizza."],[1,"écouter","Tu","de la musique ?"]
 ];
 const NAMES=["Max","Léa","Xavier","Chloé","Tom","Emma","Hugo","Lina","Lucas","Inès","Filipp","Jules","Manon","Nathan"];
@@ -301,6 +301,14 @@ const NAT=[
  {q:"Je parle ___. (English)",a:"anglais",o:["anglais","Angleterre","anglaise"],ex:"Je parle + language: the language is the boy's form, small letter: je parle <b>anglais</b>, français, néerlandais, russe."},
  {q:"Tu habites où ?",a:"J'habite à Rotterdam.",o:["J'habite à Rotterdam.","Je suis russe.","J'ai onze ans."],ex:"Tu habites où ? = Where do you live? → J'habite <b>à</b> + city."},
  {q:"Tu es de quelle nationalité ?",a:"Je suis russe.",o:["Je suis russe.","J'habite à Russie.","Je parle Russie."],ex:"Nationality → Je suis + nationality: Je suis <b>russe</b>."},
+ {q:"👦 Il est ___. (Senegal 🇸🇳)",a:"sénégalais",o:["sénégalais","sénégalaise","Sénégal"],ex:BG},
+ {q:"👧 Elle est ___. (Senegal 🇸🇳)",a:"sénégalaise",o:["sénégalaise","sénégalais","Sénégal"],ex:BG},
+ {q:"Il ___ Abdou.",a:"s'appelle",o:["s'appelle","est","appelle"],ex:"Il <b>s'appelle</b> Abdou = His name is Abdou (literally “he calls himself”)."},
+ {q:"Abdou habite ___ Saint-Louis.",a:"à",o:["à","de","en"],ex:"Where someone lives → <b>à</b> + city: il habite <b>à</b> Saint-Louis, elle habite <b>à</b> La Rochelle."},
+ {q:"Juliette ___ 12 ans.",a:"a",o:["a","est","as"],ex:"Age uses <b>avoir</b>: Juliette <b>a</b> 12 ans."},
+ {q:"___ écoute de la musique. 🎧",a:"J'",o:["J'","Je","Jé"],ex:"<b>écouter</b> starts with a vowel → je becomes <b>j'</b>: <b>J'écoute</b> de la musique."},
+ {q:"Je ___ la télé. 📺",a:"regarde",o:["regarde","regardes","regarder"],ex:"<b>regarder</b> = to watch: je regard<b>e</b>, tu regard<b>es</b>, il regard<b>e</b>."},
+ {q:"Tu ___ de la musique ? 🎧",a:"écoutes",o:["écoutes","écoute","écouter"],ex:"<b>écouter</b> = to listen: with <b>tu</b> the ending is <b>-es</b> → tu écout<b>es</b>."},
  {q:"Tu parles quelles langues ?",a:"Je parle russe et anglais.",o:["Je parle russe et anglais.","Je suis anglais.","J'habite en anglais."],ex:"Je parle + languages: Je parle russe et anglais."}
 ];
 const NEG=[ // [positive, correct negative, wrong, wrong]
@@ -345,7 +353,7 @@ function verbRule(pi,v){
   if(v==="avoir") return `<b>avoir</b> (to have) is irregular — learn it by heart: j'<b>ai</b>, tu <b>as</b>, il/elle <b>a</b>, nous <b>avons</b>, vous <b>avez</b>, ils/elles <b>ont</b>.`;
   if(v==="s'appeler") return `s'appeler: je <b>m'appelle</b>, tu <b>t'appelles</b>, il/elle <b>s'appelle</b> — double <b>ll</b>, and tu ends in <b>-s</b>.`;
   const st=v.slice(0,-2), end=["e","es","e","ons","ez","ent"][pi];
-  let t=(v==="habiter"&&pi===0?"Before a vowel or h, je becomes <b>j'</b>: <b>J'habite</b> (not “je habite”). ":"")+`<b>${v}</b> is an -er verb: take away <b>-er</b> → <b>${st}</b>, then add the ending for ${PERS[pi]}: <b>-${end}</b>. (je -e, tu -es, il/elle -e, nous -ons, vous -ez, ils/elles -ent)`;
+  let t=((v==="habiter"||v==="écouter")&&pi===0?"Before a vowel or h, je becomes <b>j'</b>: <b>J'habite</b>, <b>j'écoute</b> (not “je habite”, “je écoute”). ":"")+`<b>${v}</b> is an -er verb: take away <b>-er</b> → <b>${st}</b>, then add the ending for ${PERS[pi]}: <b>-${end}</b>. (je -e, tu -es, il/elle -e, nous -ons, vous -ez, ils/elles -ent)`;
   if(v==="manger"&&pi===3) t+=" Careful: nous mang<b>e</b>ons keeps the e so it sounds soft.";
   if(pi===1) t+=" The -s of tu is silent, but you must write it!";
   if(pi===5) t+=" The -ent of ils/elles is silent, but you must write it!";
@@ -568,7 +576,7 @@ const GAMES={
  cards:{name:"Flip cards",ic:"🃏",col:"#cdbcff",desc:"Learn words, no score",topics:true},
  artikel:{name:"le · la · les",ic:"🎯",col:"#7ce8a8",desc:"le / la / les, un / une"},
  verbs:{name:"Verb forms",ic:"⚙️",col:"#ff9e9e",desc:"tu joues, nous jouons, ils ont…"},
- nat:{name:"Je suis… · J'habite à…",ic:"🌍",col:"#c3f0ca",desc:"être, nationalities, j'habite à + city"},
+ nat:{name:"Je suis… · J'habite à…",ic:"🌍",col:"#c3f0ca",desc:"être, nationalities, j'habite à, écouter / regarder"},
  caps:{name:"Colours agree",ic:"🎨",col:"#e8d6b0",desc:"vert, verte, verts, vertes"},
  praep:{name:"mon · ma · mes",ic:"🎒",col:"#9cd0ff",desc:"my, your, his / her"},
  neg:{name:"ne … pas",ic:"🚫",col:"#ffb3b3",desc:"Je n'aime pas…"},
@@ -590,7 +598,7 @@ function home(){
   const stars=k=>{const b=S.best[k]; if(b==null) return ""; const s=b>=9?3:b>=7?2:b>=5?1:0; return "🪙".repeat(s)+`<span style="opacity:.25;filter:grayscale(1)">${"🪙".repeat(3-s)}</span>`;};
   $("#app").innerHTML=`
   <header><div class="flag"><i></i><i></i><i></i></div>
-   <h1>Bonjour, Filipp ! <small>French trainer · notebook Sept – Nov</small></h1>
+   <h1>Bonjour, Filipp ! <small>French trainer · notebook Sept – Dec</small></h1>
    <div class="stats"><span class="pill" title="Coins collected">🪙 ${S.xp}</span><span class="pill" title="Days in a row">📅 ${S.streak}</span><button class="pill" id="statsBtn" title="My progress">📊 Stats</button><button class="pill" id="sfxBtn" title="Sound effects">${S.sfx===false?"🔕":"🔔"}</button>${canSpeak?`<button class="pill" id="voiceBtn" title="Voice settings">🔊</button>`:""}</div></header>
   <div class="hero">${MASCOT}<div class="bubble" id="bubble">${esc(rnd(BREZI))}</div></div>
   ${(()=>{const L=levelInfo();return `<div class="lvl"><b>Lv ${L.n} · ${L.title}</b><div class="bar"><i style="width:${L.pct}%"></i></div><span style="white-space:nowrap;font-size:.85rem">${L.left} 🪙 to next</span></div>`})()}

@@ -176,7 +176,7 @@ const TOPICS={
   ["die Lampe","lamp","💡"],["die Gitarre","guitar","🎸"],["die Sporttasche","sports bag","👜"]]},
  adj:{name:"Cool or blöd?",ic:"😎",items:[["cool","cool","😎"],["blöd","stupid / silly","🙄"],["super","super","🤩"],["toll","great","👍"],["süß","sweet / cute","🥰"],["interessant","interesting","🤔"],["Hm, ja.","Hm, yes.","😐"]]},
  world:{name:"Countries",ic:"🌍",items:[["Deutschland","Germany","🇩🇪"],["die Niederlande","the Netherlands","🇳🇱"],["die USA","the USA","🇺🇸"],["Russland","Russia","🇷🇺"],["Kenia","Kenya","🇰🇪"],["Indien","India","🇮🇳"]]},
- hobby:{name:"Hobbies",ic:"🏐",items:[["Fußball spielen","to play football","⚽"],["Tennis spielen","to play tennis","🎾"],["Volleyball spielen","to play volleyball","🏐"],["Gitarre spielen","to play guitar","🎸"],["Saxofon spielen","to play saxophone","🎷"],["Monopoly spielen","to play Monopoly","🎲"],["klettern","to climb","🧗"]]},
+ hobby:{name:"Hobbies",ic:"🏐",items:[["Fußball spielen","to play football","⚽"],["Tennis spielen","to play tennis","🎾"],["Volleyball spielen","to play volleyball","🏐"],["Gitarre spielen","to play guitar","🎸"],["Saxofon spielen","to play saxophone","🎷"],["Monopoly spielen","to play Monopoly","🎲"],["klettern","to climb","🧗"],["singen","to sing","🎤"],["tanzen","to dance","💃"],["schwimmen","to swim","🏊"],["malen","to paint / draw","🎨"],["fotografieren","to take photos","📷"],["gern","(to do something) gladly — Ich klettere gern = I like climbing","❤️"]]},
  qwords:{name:"Question words",ic:"❓",items:[["wer","who"],["wie","how"],["woher","where from"],["Wer bist du?","Who are you?"],["Wie heißt du?","What's your name?"],["Woher kommst du?","Where are you from?"]]}
 };
 Object.values(TOPICS).forEach(t=>t.items=t.items.map(([de,en,e])=>({de,en,e:e||""})));
@@ -189,15 +189,35 @@ const VERBS={
  spielen:{en:"to play",f:["spiele","spielst","spielt","spielen","spielt","spielen"]},
  heißen:{en:"to be called",f:["heiße","heißt","heißt","heißen","heißt","heißen"]},
  sein:{en:"to be",f:["bin","bist","ist","sind","seid","sind"]},
- wohnen:{en:"to live",f:["wohne","wohnst","wohnt","wohnen","wohnt","wohnen"]}
+ wohnen:{en:"to live",f:["wohne","wohnst","wohnt","wohnen","wohnt","wohnen"]},
+ klettern:{en:"to climb",f:["klettere","kletterst","klettert","klettern","klettert","klettern"]},
+ singen:{en:"to sing",f:["singe","singst","singt","singen","singt","singen"]},
+ tanzen:{en:"to dance",f:["tanze","tanzt","tanzt","tanzen","tanzt","tanzen"]},
+ schwimmen:{en:"to swim",f:["schwimme","schwimmst","schwimmt","schwimmen","schwimmt","schwimmen"]},
+ malen:{en:"to paint / draw",f:["male","malst","malt","malen","malt","malen"]},
+ fotografieren:{en:"to take photos",f:["fotografiere","fotografierst","fotografiert","fotografieren","fotografiert","fotografieren"]}
 };
+/* 3 Dec · Laura klettert gern — say what someone does: er / sie + verb with -t */
+const ERSIE=[[2,"sein","Laura","12."],[2,"klettern","Laura","gern."],[2,"klettern","Sie","gern."],[2,"singen","Sie","gern."],[2,"spielen","Max","Fußball."],
+ [2,"spielen","Er","Tennis."],[2,"tanzen","Laura","gern."],[2,"schwimmen","Max","gern."],[2,"malen","Sie","gern."],[2,"fotografieren","Er","gern."],
+ [2,"sein","Max","13."],[2,"heißen","Er","Max."],[2,"wohnen","Sie","in Berlin."],[0,"klettern","Ich","gern."],[1,"singen","Du","gern, oder?"],
+ [0,"tanzen","Ich","nicht gern."],[1,"tanzen","Du","gern, oder?"],[2,"spielen","Laura","Gitarre."],[2,"singen","Max","nicht gern."],[1,"schwimmen","Du","gern, oder?"]];
+const ERSIE_EX="<b>er</b> = he (a boy, Max) · <b>sie</b> = she (a girl, Laura). After er / sie / a name the verb ends in <b>-t</b>: er spiel<b>t</b>, sie sing<b>t</b>, Laura klettert. Only sein is different: er / sie <b>ist</b>.";
+const ERSIE_D=[
+ {q:"Laura ist 12. ___ klettert gern.",a:"Sie",o:["Sie","Er","Ich"],ex:ERSIE_EX},{q:"Max ist 13. ___ spielt Fußball.",a:"Er",o:["Er","Sie","Du"],ex:ERSIE_EX},
+ {q:"Das ist Laura. ___ singt gern.",a:"Sie",o:["Sie","Er","Es"],ex:ERSIE_EX},{q:"Das ist Max. ___ spielt Tennis.",a:"Er",o:["Er","Sie","Ich"],ex:ERSIE_EX},
+ {q:"Laura ___ gern. 🧗",a:"klettert",o:["klettert","klettere","kletterst"],ex:ERSIE_EX},{q:"Max ___ Fußball. ⚽",a:"spielt",o:["spielt","spiele","spielst"],ex:ERSIE_EX},
+ {q:"Sie ___ gern. 🎤",a:"singt",o:["singt","singe","singst"],ex:ERSIE_EX},{q:"Er ___ 13.",a:"ist",o:["ist","bist","bin"],ex:"<b>sein</b> is irregular: ich bin, du bist, er / sie <b>ist</b>."},
+ {q:"Ich ___ gern. 💃",a:"tanze",o:["tanze","tanzt","tanzen"],ex:"With <b>ich</b> the verb ends in <b>-e</b>: ich tanz<b>e</b>, ich klettere. The -t is for er / sie."},
+ {q:"Was macht Laura gern?",a:"Sie klettert gern.",o:["Sie klettert gern.","Er klettert gern.","Sie klettern gern."],ex:ERSIE_EX},
+ {q:"Was macht Max gern?",a:"Er spielt Fußball.",o:["Er spielt Fußball.","Sie spielt Fußball.","Er spiele Fußball."],ex:ERSIE_EX}];
 const SENT=[ // verb sentences: [person index, verb, before, after] — test focus: ich / du (+ ist)
  [0,"heißen","Ich","Filipp."],[1,"heißen","Wie","du?"],[1,"kommen","Woher","du?"],[0,"kommen","Ich","aus Russland."],
  [1,"sein","Wer","du?"],[0,"sein","Ich","Laura."],[2,"sein","Wer","der Junge?"],[2,"sein","Das Foto","süß."],
  [1,"spielen","Du","Fußball."],[0,"spielen","Ich","Saxofon."],[1,"spielen","Du","Gitarre, oder?"],[0,"spielen","Ich","Tennis und Volleyball."],
  [0,"heißen","Hallo, ich","Emil."],[1,"sein","Und wer","du?"],[0,"sein","Hi, ich","Julia."],[0,"kommen","Ich","aus Frankfurt."],
  [1,"kommen","Du","aus München, oder?"],[0,"wohnen","Ich","in Rotterdam."],[1,"wohnen","Wo","du?"],[2,"sein","Die Lampe","toll."]
-];
+].concat(ERSIE);
 const CITIES=["Berlin","München","Köln","Frankfurt","Zürich","Rostock","Rotterdam","Amsterdam","Moskau","Hamburg","Wien"];
 const NAMES=["Lilly","Jonas","Johanna","Leonie","Emma","Daniel","Lukas","Stefan","Sarah","Anna","Laura","Nico","Felix","Elias","Sandra","Julia","Emil","Lena","Fabian","Sofia","Filipp","Tommi","Nina","Julian"];
 const ABC={a:"ah",b:"beh",c:"tseh",d:"deh",e:"eh",f:"eff",g:"geh",h:"hah",i:"ih",j:"jott",k:"kah",l:"ell",m:"emm",n:"enn",o:"oh",p:"peh",q:"kuh",r:"err",s:"ess",t:"teh",u:"uh",v:"fau",w:"weh",x:"iks",y:"üpsilon",z:"tsett"};
@@ -308,10 +328,10 @@ function explain(q){
     const a=q.s[3], who=pi===0?"ich":pi===1?"du":`“${/wer$/i.test(b)?a.replace(/[?.!]$/,""):b}” = er / sie / es`;
     if(v==="sein") return `<b>sein</b> (to be) is irregular — learn it by heart: ich <b>bin</b>, du <b>bist</b>, er/sie/es <b>ist</b>. Here the person is ${esc(who)} → <b>${f}</b>.`;
     if(pi===0) return `With <b>ich</b> the verb ends in <b>-e</b>: ich komm<b>e</b>, ich spiel<b>e</b>, ich heiß<b>e</b>, ich wohn<b>e</b> → <b>${f}</b>.`;
-    if(pi===1) return v==="heißen"?`With <b>du</b> the ending is usually -st, but heißen already has an s-sound (ß), so you only add <b>-t</b>: du <b>heißt</b>.`:`With <b>du</b> the verb ends in <b>-st</b>: du komm<b>st</b>, du spiel<b>st</b>, du wohn<b>st</b> → <b>${f}</b>.`;
+    if(pi===1) return v==="heißen"||v==="tanzen"?`With <b>du</b> the ending is usually -st, but ${v} already has an s-sound (ß / z), so you only add <b>-t</b>: du <b>${f}</b>.`:`With <b>du</b> the verb ends in <b>-st</b>: du komm<b>st</b>, du spiel<b>st</b>, du wohn<b>st</b> → <b>${f}</b>.`;
     return `Here the person is ${esc(who)} (one other person or thing) → ending <b>-t</b>: <b>${f}</b>.`; }
   case "praep": return q.a.toLowerCase()==="aus"?`<b>aus</b> = from. Use it for where you come from: Woher kommst du? → Ich komme <b>aus</b> ${esc(q.post.replace(".",""))}.`:`<b>in</b> = in. Use it for where you live: Wo wohnst du? → Ich wohne <b>in</b> ${esc(q.post.replace(".",""))}.`;
-  case "dialog": { const d=q.d;
+  case "dialog": { const d=q.d; if(d.ex) return d.ex;
     if(d.q.includes("___")){ if(/^[😍🙄🥰😐]/u.test(d.q)) return `Look at the face: 😍 = you love it → super / toll / cool · 🙄 = you don't like it → blöd · 🥰 = sweet → süß · 😐 = so-so → Hm, ja.`;
       if(/^[🌙🌅]/u.test(d.q)) return `Guten Morgen = good morning · Guten Tag = hello (daytime) · Guten Abend = good evening · Gute Nacht = good night (before bed).`;
       if(/^👋/u.test(d.q)) return `Tschüss! = Bye! · Bis bald! = See you soon! · Hallo! = Hello! (when you arrive).`;
@@ -535,6 +555,7 @@ const GAMES={
  caps:{name:"Capital letters",ic:"🔠",col:"#e8d6b0",desc:"Fix the sentence"},
  test:{name:"Test mix",ic:"🏆",col:"#ff9f43",desc:"15 mixed questions, like a real test"},
  review:{name:"Klassenarbeit 1 · fix my mistakes",ic:"📝",col:"#ffd6a5",desc:"The questions you got wrong in the test, 15 in a row"},
+ ersie:{name:"Laura klettert gern · er / sie",ic:"🧗",col:"#ffd6a5",desc:"Er spielt Fußball. Sie singt. (3 Dec)"},
  monate:{name:"Months & seasons",ic:"🗓️",col:"#c3f0ca",desc:"Januar … Dezember · Frühling … Winter"},
  hoeren:{name:"Listening",ic:"🎧",col:"#b8a8ff",desc:"Hear it, pick the meaning"},
  lesen:{name:"Reading",ic:"📖",col:"#a8f0c0",desc:"Read a short text, answer"},
@@ -551,13 +572,13 @@ function home(){
   const stars=k=>{const b=S.best[k]; if(b==null) return ""; const s=b>=9?3:b>=7?2:b>=5?1:0; return "🪙".repeat(s)+`<span style="opacity:.25;filter:grayscale(1)">${"🪙".repeat(3-s)}</span>`;};
   $("#app").innerHTML=`
   <header><div class="flag"><i></i><i></i><i></i></div>
-   <h1>Hallo, Filipp! <small>Deutsch trainer · Start + Lektion 1</small></h1>
+   <h1>Hallo, Filipp! <small>Deutsch trainer · Start + Lektion 1 · Laura klettert gern</small></h1>
    <div class="stats"><span class="pill" title="Coins collected">🪙 ${S.xp}</span><span class="pill" title="Days in a row">📅 ${S.streak}</span><button class="pill" id="statsBtn" title="My progress">📊 Stats</button><button class="pill" id="sfxBtn" title="Sound effects">${S.sfx===false?"🔕":"🔔"}</button>${canSpeak?`<button class="pill" id="voiceBtn" title="Voice settings">🔊</button>`:""}</div></header>
   <div class="hero">${MASCOT}<div class="bubble" id="bubble">${esc(rnd(BREZI))}</div></div>
   ${(()=>{const L=levelInfo();return `<div class="lvl"><b>Lv ${L.n} · ${L.title}</b><div class="bar"><i style="width:${L.pct}%"></i></div><span style="white-space:nowrap;font-size:.85rem">${L.left} 🪙 to next</span></div>`})()}
   <div class="grid">${tile("review",stars("review"))}${tile("test",stars("test"))}</div>
   <h2>Practise</h2>
-  <div class="grid">${["monate","artikel","verbs","praep","dialog",canSpeak?"hoeren":null,"lesen","abc","satz","numbers","caps","datum"].filter(Boolean).map(k=>tile(k,stars(k))).join("")}</div>
+  <div class="grid">${["ersie","monate","artikel","verbs","praep","dialog",canSpeak?"hoeren":null,"lesen","abc","satz","numbers","caps","datum"].filter(Boolean).map(k=>tile(k,stars(k))).join("")}</div>
   <h2>Words</h2>
   <div class="chips" id="chips">${Object.entries(TOPICS).map(([k,t])=>`<button class="chip ${selTopics.has(k)?"on":""}" data-t="${k}">${t.ic} ${t.name}</button>`).join("")}</div>
   <div class="grid" style="margin-top:12px">${["words","spell","cards"].map(k=>tile(k,stars(k))).join("")}</div>
@@ -616,6 +637,7 @@ function makeQuestions(g){
   if(g==="lesen") return shuffle(READ.flatMap(r=>r.q.map(q=>({type:"lesen",t:r.t,q})))).slice(0,N);
   if(g==="hoeren") return Array.from({length:N},()=>hoerenQ());
   if(g==="tricky") return trickyQuestions();
+  if(g==="ersie") return shuffle([...shuffle(ERSIE).slice(0,6).map(s=>({type:"verbs",s,mode:Math.random()<.5?"type":"pick"})),...shuffle(ERSIE_D).slice(0,4).map(d=>({type:"dialog",d}))]);
   if(g==="monate") return monatRound(N);
   if(g==="review") return reviewQuestions();
   if(g==="test"){

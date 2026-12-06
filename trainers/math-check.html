@@ -2546,13 +2546,107 @@ const G5={
    exObj:XS(B('A polygon: closed, only straight sides. Regular: ALL sides equal AND ALL angles equal.','Многоугольник: замкнутый, только прямые стороны. Правильный: ВСЕ стороны равны И ВСЕ углы равны.'),[B(x[3],x[4])])})},
  circ(){return G1.circle()}
 };
+
+/* week 6: 3D shapes & nets (3.7, 3.9 · 23–24 Nov) */
+const SOLIDS=[
+ {n:'cube',ru:'куб',f:6,e:12,v:8,d:['6 equal square faces','6 одинаковых квадратных граней'],net:'cube'},
+ {n:'cuboid',ru:'прямоугольный параллелепипед (cuboid)',f:6,e:12,v:8,d:['6 rectangular faces (like a shoebox)','6 прямоугольных граней (как коробка для обуви)'],net:'cuboid'},
+ {n:'triangular prism',ru:'треугольная призма',f:5,e:9,v:6,d:['2 triangular faces and 3 rectangular faces','2 треугольные грани и 3 прямоугольные'],net:'tprism'},
+ {n:'square-based pyramid',ru:'четырёхугольная пирамида',f:5,e:8,v:5,d:['a square base and 4 triangles that meet at one point','квадратное основание и 4 треугольника, сходящихся в одной точке'],net:'spyr'},
+ {n:'triangular pyramid',ru:'треугольная пирамида (тетраэдр)',f:4,e:6,v:4,d:['4 triangular faces','4 треугольные грани'],net:'tet'},
+ {n:'cylinder',ru:'цилиндр',f:3,e:2,v:0,curved:1,d:['2 flat circles and 1 curved surface','2 плоских круга и 1 кривая поверхность'],net:'cyl'},
+ {n:'cone',ru:'конус',f:2,e:1,v:1,curved:1,d:['1 flat circle, 1 curved surface and 1 vertex (the tip)','1 плоский круг, 1 кривая поверхность и 1 вершина'],net:'cone'},
+ {n:'sphere',ru:'шар (сфера)',f:1,e:0,v:0,curved:1,d:['1 curved surface, no edges and no vertices','1 кривая поверхность, нет рёбер и вершин']},
+ {n:'pentagonal prism',ru:'пятиугольная призма',f:7,e:15,v:10,d:['2 pentagons and 5 rectangles','2 пятиугольника и 5 прямоугольников']},
+ {n:'hexagonal prism',ru:'шестиугольная призма',f:8,e:18,v:12,d:['2 hexagons and 6 rectangles','2 шестиугольника и 6 прямоугольников']}];
+function netSvg(k){
+  const R=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="var(--key)" stroke="var(--ink)" stroke-width="2.5"/>`,
+   T=(p)=>`<polygon points="${p}" fill="var(--key)" stroke="var(--ink)" stroke-width="2.5"/>`;
+  const body={
+   cube:[[50,10],[10,50],[50,50],[90,50],[130,50],[50,90]].map(([x,y])=>R(x,y,40,40)).join(''),
+   cuboid:R(25,10,60,25)+R(0,35,25,40)+R(25,35,60,40)+R(85,35,25,40)+R(110,35,60,40)+R(25,75,60,25),
+   tprism:R(10,40,50,40)+R(60,40,50,40)+R(110,40,50,40)+T('60,40 110,40 85,4')+T('60,80 110,80 85,116'),
+   spyr:R(60,40,40,40)+T('60,40 100,40 80,5')+T('60,80 100,80 80,115')+T('60,40 60,80 25,60')+T('100,40 100,80 135,60'),
+   tet:T('40,110 120,110 80,40')+T('40,110 80,40 0,40')+T('120,110 80,40 160,40')+T('40,110 120,110 80,180'),
+   cyl:R(30,40,110,50)+`<circle cx="85" cy="22" r="18" fill="var(--key)" stroke="var(--ink)" stroke-width="2.5"/><circle cx="85" cy="108" r="18" fill="var(--key)" stroke="var(--ink)" stroke-width="2.5"/>`,
+   cone:`<path d="M30 20 L130 20 A100 100 0 0 1 60 95 Z" fill="var(--key)" stroke="var(--ink)" stroke-width="2.5"/><circle cx="110" cy="112" r="20" fill="var(--key)" stroke="var(--ink)" stroke-width="2.5"/>`}[k];
+  const vb={tet:'-5 0 170 190',cyl:'0 0 170 130',cone:'0 0 170 135'}[k]||'-5 0 180 125';
+  return `<svg viewBox="${vb}" width="200" style="display:block;margin:6px auto;max-width:60vw" role="img" aria-label="net">${body}</svg>`;
+}
+const SOLID_EX=XS(B('Face = flat surface · Edge = where 2 faces meet · Vertex (plural: vertices) = corner where edges meet.','Грань (face) — плоская поверхность · Ребро (edge) — где встречаются 2 грани · Вершина (vertex) — угол, где сходятся рёбра.'),
+ [B('Prism with an n-sided end: faces n + 2, edges 3n, vertices 2n.','Призма с n-угольным основанием: граней n + 2, рёбер 3n, вершин 2n.'),B('Pyramid with an n-sided base: faces n + 1, edges 2n, vertices n + 1.','Пирамида с n-угольным основанием: граней n + 1, рёбер 2n, вершин n + 1.')],
+ B('Check with Euler: faces + vertices − edges = 2. Cube: 6 + 8 − 12 = 2 ✓','Проверка Эйлера: грани + вершины − рёбра = 2. Куб: 6 + 8 − 12 = 2 ✓'));
+const G6={
+ sname(){const opts=SH(SOLIDS.slice()).slice(0,4),k=RN(0,3),s=opts[k];
+  return mkQ({t:'geom',type:'choice',a:k,q:{en:`Which solid has ${s.d[0]}?`,ru:`У какого тела ${s.d[1]}?`},c:opts.map(o=>({en:o.n,ru:o.ru})),
+   exObj:XS(B('Look at the shapes of the faces: squares/rectangles → cube, cuboid; triangles at the ends → triangular prism; meeting at a point → pyramid; circles → cylinder, cone.','Смотри на форму граней: квадраты/прямоугольники → куб, cuboid; треугольники на концах → призма; сходятся в точку → пирамида; круги → цилиндр, конус.'),opts.map(o=>B(`${o.n}: ${o.d[0]}`,`${o.ru}: ${o.d[1]}`)))})},
+ fev(){const s=PK(SOLIDS.filter(x=>!x.curved)),w=PK(['f','e','v']),W={f:['faces','граней'],e:['edges','рёбер'],v:['vertices','вершин']}[w];
+  return mkQ({t:'geom',type:'num',a:s[w],q:{en:`How many ${W[0]} does a ${s.n} have?`,ru:`Сколько ${W[1]} у фигуры ${s.ru}?`},
+   exObj:XS(SOLID_EX.rule,[...SOLID_EX.steps,B(`${s.n}: ${s.f} faces, ${s.e} edges, ${s.v} vertices`,`${s.ru}: ${s.f} граней, ${s.e} рёбер, ${s.v} вершин`)],B(`${s.f} + ${s.v} − ${s.e} = 2 ✓`,`${s.f} + ${s.v} − ${s.e} = 2 ✓`))})},
+ net(){const s=PK(SOLIDS.filter(x=>x.net)),others=SH(SOLIDS.filter(x=>x!==s&&x.n!=='sphere')).slice(0,3),opts=SH([s,...others]);
+  return mkQ({t:'geom',type:'choice',a:opts.indexOf(s),expr:netSvg(s.net),q:{en:'This net folds into which solid?',ru:'Какое тело сложится из этой развёртки?'},c:opts.map(o=>({en:o.n,ru:o.ru})),
+   exObj:XS(B('A net is the solid cut open and laid flat. Count the faces and look at their shapes.','Развёртка — тело, разрезанное и разложенное на плоскости. Посчитай грани и посмотри на их форму.'),[B(`${s.n}: ${s.d[0]} → ${s.f} pieces in the net`,`${s.ru}: ${s.d[1]} → ${s.f} частей в развёртке`)],
+   B('A cube net always has 6 squares. A cylinder net: a rectangle + 2 circles. A cone net: a part of a circle + 1 circle.','В развёртке куба всегда 6 квадратов. Цилиндр: прямоугольник + 2 круга. Конус: часть круга + 1 круг.'))})},
+ cubenet(){
+  const S=[[1,'6 squares: a row of 4, one square above the 2nd and one below the 2nd (a cross)','6 квадратов: ряд из 4, один над 2-м и один под 2-м (крест)'],
+   [1,'6 squares: a row of 4, one above the 1st and one below the 4th','6 квадратов: ряд из 4, один над 1-м и один под 4-м'],
+   [0,'6 squares: a row of 5 and one above the middle','6 квадратов: ряд из 5 и один над серединой'],
+   [0,'6 squares: a row of 4 and two squares both above the 2nd and 3rd','6 квадратов: ряд из 4 и два квадрата над 2-м и 3-м'],
+   [0,'5 squares in a cross shape','5 квадратов крестом'],
+   [1,'6 squares in a zig-zag staircase: 2, then 2, then 2 (each pair shifted by one)','6 квадратов лесенкой: 2, 2, 2 (каждая пара сдвинута на один)'],
+   [0,'6 squares in a 2 × 3 rectangle','6 квадратов прямоугольником 2 × 3']],x=PK(S);
+  return mkQ({t:'geom',type:'choice',a:x[0]?0:1,q:{en:`Can this be the net of a cube? ${x[1]}`,ru:`Это может быть развёртка куба? ${x[2]}`},c:[{en:'yes',ru:'да'},{en:'no',ru:'нет'}],
+   exObj:XS(B('A cube net needs exactly 6 squares, never more than 4 in a row, and no 2×2 block of squares (they would overlap).','В развёртке куба ровно 6 квадратов, не больше 4 в ряд и нет блока 2×2 (квадраты наложатся).'),[B('Imagine folding: the row of 4 wraps around, the two extra squares become top and bottom — one on each side of the row.','Представь сгибание: ряд из 4 оборачивается вокруг, два лишних квадрата — верх и низ, по одному с каждой стороны ряда.')],B('There are 11 different cube nets.','Всего существует 11 разных развёрток куба.'))})},
+ spell(){const W=[['cuboid',['casoid','cubiod','cuboyd']],['pyramid',['pyrimed','piramid','pyramed']],['prism',['prisim','prizm','prisma']],['cylinder',['cilinder','cylindar','silinder']],['sphere',['spere','sfere','sphear']],['vertices',['vertexes','verticies','vertises']]],w=PK(W),opts=SH([w[0],...w[1]]);
+  return mkQ({t:'geom',type:'choice',a:opts.indexOf(w[0]),q:{en:'Which spelling is correct?',ru:'Какое написание правильное?'},c:opts,
+   exObj:XS(B('cuboid = cube + -oid (“like a cube”). pyramid: p-y-r-a-m-i-d. One vertex, two vertices.','cuboid = cube + -oid («похожий на куб»). pyramid: p-y-r-a-m-i-d. Один vertex, много vertices.'),[B('In the notebook: “casoid” → cuboid, “pyrimed” → pyramid.','В тетради было: «casoid» → cuboid, «pyrimed» → pyramid.')])})},
+ words(){const S=[['A vertex is a corner where edges meet.','Вершина (vertex) — угол, где сходятся рёбра.',1],['An edge is a flat surface.','Ребро (edge) — это плоская поверхность.',0],['A face is a flat surface of a solid.','Грань (face) — плоская поверхность тела.',1],
+   ['A sphere has 1 vertex.','У шара 1 вершина.',0],['A cone has 1 vertex.','У конуса 1 вершина.',1],['A cylinder has no vertices.','У цилиндра нет вершин.',1],['Hidden edges are drawn as dashed lines.','Невидимые рёбра рисуют пунктиром.',1],['A cube and a cuboid have the same number of edges.','У куба и cuboid одинаковое число рёбер.',1],['A triangular prism has 6 faces.','У треугольной призмы 6 граней.',0]],x=PK(S);
+  return mkQ({t:'geom',type:'choice',a:x[2]?0:1,q:{en:`True or false? ${x[0]}`,ru:`Верно или нет? ${x[1]}`},c:[{en:'true',ru:'верно'},{en:'false',ru:'неверно'}],exObj:SOLID_EX})}
+};
+
+/* week 7: Unit 4 — decimals ⇄ fractions, + and − (4.12–4.14 · 30 Nov – 4 Dec) */
+const dfix=(x,p)=>(x<0?'−':'')+Math.abs(x).toFixed(p);
+const dpl=x=>{const s=String(x);return s.includes('.')?s.split('.')[1].length:0};
+const G7={
+ d2f(){const den=PK([10,100,100,1000,1000]);let n;do{n=RN(1,den-1)}while(Math.random()<.75&&gcd(n,den)===1||n%10===0);
+  const g=gcd(n,den),dec=(n/den).toFixed(String(den).length-1),pl=String(den).length-1;
+  return mkQ({t:'frac',type:'frac',simplest:true,a:[n/g,den/g],expr:dec,q:{en:'Write as a fraction in its simplest form.',ru:'Запиши обыкновенной дробью и сократи до конца.'},
+   exObj:XS(B('Number of decimal places → denominator: 1 place → 10, 2 places → 100, 3 places → 1000. Then SIMPLIFY.','Сколько знаков после точки → знаменатель: 1 знак → 10, 2 → 100, 3 → 1000. Потом СОКРАТИ.'),
+    [B(`${dec} has ${pl} decimal place${pl>1?'s':''} → ${F(n,den)}`,`${dec}: ${pl} знак${pl>1?'а':''} после точки → ${F(n,den)}`),
+     g>1?B(`HCF(${n}, ${den}) = ${g} → divide top and bottom by ${g}: ${F(n/g,den/g)}`,`НОД(${n}, ${den}) = ${g} → делим числитель и знаменатель на ${g}: ${F(n/g,den/g)}`):B(`${n} and ${den} have no common factor — already simplest.`,`У ${n} и ${den} нет общих делителей — уже несократимая.`)],
+    B('Don’t stop at 125/1000 — keep dividing: 125/1000 = 25/200 = 5/40 = 1/8.','Не останавливайся на 125/1000 — дели дальше: 125/1000 = 25/200 = 5/40 = 1/8.'))})},
+ f2d(){const [d,k]=PK([[2,5],[4,25],[5,2],[8,125],[20,5],[25,4],[50,2],[125,8],[250,4]]);let n;do{n=RN(1,d-1)}while(gcd(n,d)!==1);
+  const w=Math.random()<.25?RN(1,9):0,T=d*k,val=w+n/d,pl=String(T).length-1;
+  return mkQ({t:'dec',type:'num',a:+val.toFixed(pl),expr:w?`${w}${F(n,d)}`:F(n,d),q:{en:'Write as a decimal.',ru:'Запиши десятичной дробью.'},
+   exObj:XS(B('Make the denominator 10, 100 or 1000 — multiply top and bottom by the same number.','Сделай знаменатель 10, 100 или 1000 — умножь числитель и знаменатель на одно число.'),
+    [B(`${d} × ${k} = ${T}`,`${d} × ${k} = ${T}`),B(`${F(n,d)} = ${F(n+' × '+k,T)} = ${F(n*k,T)} = ${(n/d).toFixed(pl)}`,`${F(n,d)} = ${F(n+' × '+k,T)} = ${F(n*k,T)} = ${(n/d).toFixed(pl)}`),...(w?[B(`Add the whole number: ${w} + ${(n/d).toFixed(pl)} = ${val.toFixed(pl)}`,`Прибавь целую часть: ${w} + ${(n/d).toFixed(pl)} = ${val.toFixed(pl)}`)]:[])],
+    B('Useful: 1/2 = 0.5 · 1/4 = 0.25 · 3/4 = 0.75 · 1/5 = 0.2 · 1/8 = 0.125 · 3/8 = 0.375','Полезно помнить: 1/2 = 0.5 · 1/4 = 0.25 · 3/4 = 0.75 · 1/5 = 0.2 · 1/8 = 0.125 · 3/8 = 0.375'))})},
+ dadd(){const mk=()=>{const p=RN(1,3);return RN(1,p===1?999:p===2?9999:20000)/10**p};let a,b;do{a=mk();b=mk()}while(dpl(a)===dpl(b)||a<0.1||b<0.1);
+  const p=Math.max(dpl(a),dpl(b)),s=+(a+b).toFixed(p);
+  return mkQ({t:'dec',type:'num',a:s,expr:`${dn(a)} + ${dn(b)}`,
+   exObj:XS(B('Line up the decimal POINTS (not the last digits). Fill empty places with zeros.','Выравнивай по ТОЧКЕ (а не по последней цифре). Пустые места заполни нулями.'),
+    [B(`${a.toFixed(p)} + ${b.toFixed(p)}`,`${a.toFixed(p)} + ${b.toFixed(p)}`),B(`Add column by column from the right, carrying 1 when a column reaches 10 → ${s.toFixed(p)}`,`Складываем столбиком справа налево, перенося 1 → ${s.toFixed(p)}`)],
+    B(`Estimate: about ${Math.round(a)} + ${Math.round(b)} = ${Math.round(a)+Math.round(b)}`,`Прикидка: примерно ${Math.round(a)} + ${Math.round(b)} = ${Math.round(a)+Math.round(b)}`))})},
+ dsub(){const T=[()=>{const a=PK([4,10,10,20,5]),b=RN(11,a*100-1)/100;return [a,b]},()=>{const a=RN(200,999)/10,b=RN(101,Math.min(999,a*100-1))/100;return [a,b]},()=>{const a=RN(1001,1999)/100,b=RN(1001,Math.floor(a*1000)-1)/1000;return [a,b]}];
+  const [a,b]=PK(T)(),p=Math.max(dpl(a),dpl(b)),r=+(a-b).toFixed(p);
+  return mkQ({t:'dec',type:'num',a:r,expr:`${dn(a)} − ${dn(b)}`,
+   exObj:XS(B('Give both numbers the SAME number of decimal places by adding zeros. Then subtract column by column, borrowing from the left.','Допиши нули, чтобы знаков после точки было ПОРОВНУ. Потом вычитай столбиком, занимая слева.'),
+    [B(`${a.toFixed(p)} − ${b.toFixed(p)}`,`${a.toFixed(p)} − ${b.toFixed(p)}`),B(`A 0 on top can’t take away a digit: borrow 1 from the left (it becomes 10) → ${r.toFixed(p)}`,`Сверху 0 — из него не вычесть: занимаем 1 слева (становится 10) → ${r.toFixed(p)}`)],
+    B(`Check by adding back: ${r.toFixed(p)} + ${b.toFixed(p)} = ${a.toFixed(p)} ✓ (in the notebook 10 − 3.06 gave 6.06 — adding back shows 9.12, so it was wrong).`,`Проверь сложением: ${r.toFixed(p)} + ${b.toFixed(p)} = ${a.toFixed(p)} ✓ (в тетради 10 − 3.06 = 6.06 — проверка даёт 9.12, значит ошибка).`))})},
+ nline(){const k=PK([1,2]),start=k===1?RN(1,9):RN(10,99)/10,step=k===1?0.1:0.01,i=RN(1,9),v=+(start+i*step).toFixed(k);
+  return mkQ({t:'dec',type:'num',a:v,q:{en:`A number line goes from ${dn(start)} to ${dn(+(start+10*step).toFixed(k))}, split into 10 equal steps. Point A is on step ${i}. What number is A?`,ru:`Числовая прямая от ${dn(start)} до ${dn(+(start+10*step).toFixed(k))} разбита на 10 равных шагов. Точка A — на ${i}-м шаге. Какое это число?`},
+   exObj:XS(B('Find the size of one step: (end − start) ÷ number of steps.','Найди размер одного шага: (конец − начало) ÷ число шагов.'),[B(`One step = ${dn(step)}`,`Один шаг = ${dn(step)}`),B(`${dn(start)} + ${i} × ${dn(step)} = ${dn(v)}`,`${dn(start)} + ${i} × ${dn(step)} = ${dn(v)}`)])})}
+};
 const WEEKS=[
  {en:'Warm-up: speed',ru:'Разминка на скорость',g:G0},
  {en:'Week 1: angles, shapes, HCF',ru:'Неделя 1: углы, фигуры, НОД',g:G1},
  {en:'Week 2: fractions',ru:'Неделя 2: дроби',g:G2},
  {en:'Week 3: decimals',ru:'Неделя 3: десятичные',g:G3},
  {en:'Week 4: percentages & ratio',ru:'Неделя 4: проценты и пропорции',g:G4},
- {en:'Week 5: polygons & quadrilaterals',ru:'Неделя 5: многоугольники и четырёхугольники',g:G5}
+ {en:'Week 5: polygons & quadrilaterals',ru:'Неделя 5: многоугольники и четырёхугольники',g:G5},
+ {en:'Week 6: 3D shapes & nets',ru:'Неделя 6: объёмные фигуры и развёртки',g:G6},
+ {en:'Week 7: decimals ⇄ fractions, + and −',ru:'Неделя 7: десятичные ⇄ обыкновенные, + и −',g:G7}
 ];
 const PLEN=10;
 let pq=[],pi=0,pw=0,pRight=0,pStart=0;
@@ -2709,6 +2803,33 @@ const TH={
    {h:P('Quadrilaterals','Четырёхугольники'),table:{head:['','sides · стороны','angles · углы','parallel · параллельные'],rows:[['square · квадрат','all 4 equal','4 right','2 pairs'],['rectangle · прямоугольник','opposite equal','4 right','2 pairs'],['rhombus · ромб','all 4 equal','opposite equal','2 pairs'],['parallelogram · параллелограмм','opposite equal','opposite equal','2 pairs'],['trapezium · трапеция','—','—','exactly 1 pair'],['kite · дельтоид','2 pairs of equal neighbours','1 pair equal','none']]}},
    {h:P('Circle','Окружность'),text:[P('Radius: from the centre to the edge. Diameter: edge to edge through the centre = 2 × radius.','Радиус — от центра до края. Диаметр — от края до края через центр = 2 × радиус.')]}],
   tries:[['9 sides → name? · название?','nonagon'],['Sides 5, 5, 8 cm → type? · тип?','isosceles'],['Exactly 1 pair of parallel sides? · ровно 1 пара параллельных?','trapezium'],['Is a rectangle regular? · прямоугольник правильный?','no · нет']]},
+ solids:{title:P('3D shapes (solids) and nets','Объёмные фигуры и развёртки'),pw:6,
+  lead:P('Units 3.7 and 3.9: name a solid, count its faces, edges and vertices, and recognise its net.','Темы 3.7 и 3.9: называем тело, считаем грани, рёбра и вершины, узнаём развёртку.'),
+  blocks:[
+   {h:P('Face, edge, vertex','Грань, ребро, вершина'),idea:P('FACE = flat surface. EDGE = line where two faces meet. VERTEX = corner where edges meet (plural: vertices). Hidden edges are drawn dashed.','ГРАНЬ (face) — плоская поверхность. РЕБРО (edge) — линия, где встречаются две грани. ВЕРШИНА (vertex) — угол, где сходятся рёбра (мн. ч. vertices). Невидимые рёбра рисуют пунктиром.')},
+   {h:P('Common solids','Основные тела'),table:{head:['solid · тело','faces','edges','vertices'],rows:SOLIDS.map(s=>[`${s.n} · ${s.ru}`,String(s.f),String(s.e),String(s.v)])},
+    tip:['Spelling · Написание','cuboid (not “casoid”), pyramid (not “pyrimed”), cylinder, sphere, prism.','cuboid (не «casoid»), pyramid (не «pyrimed»), cylinder, sphere, prism.']},
+   {h:P('Prisms and pyramids','Призмы и пирамиды'),text:[P('Prism: the same shape at both ends, joined by rectangles. Named after the end: triangular prism, hexagonal prism. A cuboid is a rectangular prism.','Призма: одинаковые основания на концах, соединённые прямоугольниками. Название — по основанию: треугольная, шестиугольная. Cuboid — прямоугольная призма.'),
+     P('Pyramid: a base + triangles that meet at one point (the apex). Named after the base: square-based pyramid.','Пирамида: основание + треугольники, сходящиеся в одной точке (вершине). Название — по основанию: четырёхугольная пирамида.')],
+    steps:[P('Prism with n-sided ends: faces n + 2 · edges 3n · vertices 2n','Призма с n-угольным основанием: граней n + 2 · рёбер 3n · вершин 2n'),P('Pyramid with n-sided base: faces n + 1 · edges 2n · vertices n + 1','Пирамида с n-угольным основанием: граней n + 1 · рёбер 2n · вершин n + 1'),P('Check (Euler): faces + vertices − edges = 2','Проверка (Эйлер): грани + вершины − рёбра = 2')]},
+   {h:P('Nets','Развёртки'),idea:P('A net is a solid cut along some edges and laid flat. Folding the net gives the solid back.','Развёртка — тело, разрезанное по рёбрам и разложенное на плоскости. Если сложить, получится тело.'),
+    viz:()=>netSvg('cube')+netSvg('cyl'),
+    text:[P('Cube: 6 squares — never more than 4 in a row and no 2 × 2 block. Cylinder: 1 rectangle + 2 circles. Cone: part of a circle + 1 circle. Square-based pyramid: 1 square + 4 triangles.','Куб: 6 квадратов — не больше 4 в ряд и без блока 2 × 2. Цилиндр: прямоугольник + 2 круга. Конус: часть круга + круг. Четырёхугольная пирамида: квадрат + 4 треугольника.')]}],
+  tries:[['Faces of a triangular prism? · граней у треугольной призмы?','5'],['Edges of a cube? · рёбер у куба?','12'],['Net: 2 circles + rectangle · развёртка: 2 круга + прямоугольник','cylinder'],['Vertices of a square-based pyramid? · вершин у четырёхугольной пирамиды?','5']]},
+ decfrac:{title:P('Decimals ⇄ fractions, adding & subtracting decimals','Десятичные ⇄ обыкновенные дроби, сложение и вычитание десятичных'),pw:7,
+  lead:P('Unit 4 (4.12–4.14): change decimals to fractions and back, and add and subtract decimals in columns.','Unit 4 (4.12–4.14): переводим десятичные в обыкновенные и обратно, складываем и вычитаем столбиком.'),
+  blocks:[
+   {h:P('Decimal → fraction','Десятичная → обыкновенная'),idea:P('Decimal places tell the denominator: 1 place → 10, 2 places → 100, 3 places → 1000. Then simplify!','Число знаков после точки даёт знаменатель: 1 → 10, 2 → 100, 3 → 1000. Потом сократи!'),
+    steps:[P('0.75 → 2 places → 75/100','0.75 → 2 знака → 75/100'),P('HCF(75, 100) = 25 → 75/100 = <b>3/4</b>','НОД(75, 100) = 25 → 75/100 = <b>3/4</b>'),P('0.125 → 125/1000 → ÷125 → <b>1/8</b>','0.125 → 125/1000 → ÷125 → <b>1/8</b>')],
+    warn:P('In the notebook: 0.125 = 125/1000 = ? — the simplifying step was missing. 0.8 = 8/10 must become 4/5.','В тетради: 0.125 = 125/1000 = ? — не хватило сокращения. 0.8 = 8/10 нужно сократить до 4/5.')},
+   {h:P('Fraction → decimal','Обыкновенная → десятичная'),idea:P('Multiply top and bottom so the denominator becomes 10, 100 or 1000.','Умножь числитель и знаменатель, чтобы знаменатель стал 10, 100 или 1000.'),
+    table:{head:['denominator · знаменатель','× ?','becomes · станет'],rows:[['2','× 5','10'],['4','× 25','100'],['5','× 2','10'],['8','× 125','1000'],['20','× 5','100'],['25','× 4','100'],['50','× 2','100'],['125','× 8','1000']]},
+    text:[P('3/8 = 375/1000 = <b>0.375</b> · 5 3/4 = 5 + 75/100 = <b>5.75</b> · 17/20 = 85/100 = <b>0.85</b>','3/8 = 375/1000 = <b>0.375</b> · 5 3/4 = 5 + 75/100 = <b>5.75</b> · 17/20 = 85/100 = <b>0.85</b>')]},
+   {h:P('Adding and subtracting decimals','Сложение и вычитание десятичных'),idea:P('Line up the decimal POINTS. Fill gaps with zeros so both numbers have the same number of decimal places.','Выравнивай по ТОЧКЕ. Допиши нули, чтобы знаков после точки было поровну.'),
+    steps:[P('10 − 3.06 → write 10.00 − 3.06','10 − 3.06 → пишем 10.00 − 3.06'),P('0 − 6 is impossible → borrow from the left: 10.00 becomes 9 ones, 9 tenths, 10 hundredths','0 − 6 нельзя → занимаем слева: 10.00 = 9 единиц, 9 десятых, 10 сотых'),P('10.00 − 3.06 = <b>6.94</b>','10.00 − 3.06 = <b>6.94</b>')],
+    tip:['Always check · Всегда проверяй','Add the answer back: 6.94 + 3.06 = 10 ✓. In the notebook: 10 − 3.06 = 6.06 ✗, 68.3 − 9.67 = 58.77 ✗ (right: 58.63), 10.11 − 8.096 = 2.026 ✗ (right: 2.014).','Сложи ответ обратно: 6.94 + 3.06 = 10 ✓. В тетради: 10 − 3.06 = 6.06 ✗, 68.3 − 9.67 = 58.77 ✗ (верно 58.63), 10.11 − 8.096 = 2.026 ✗ (верно 2.014).']},
+   {h:P('Number lines','Числовая прямая'),text:[P('Between 1.6 and 1.7 there are 10 small steps of 0.01: 1.61, 1.62 … 1.69. One step = (end − start) ÷ number of steps.','Между 1.6 и 1.7 — 10 маленьких шагов по 0.01: 1.61, 1.62 … 1.69. Шаг = (конец − начало) ÷ число шагов.')]}],
+  tries:[['0.4 = ? (simplest · несократимая)','2/5'],['3/8 = ?','0.375'],['10 − 3.06','6.94'],['68.3 − 9.67','58.63']]},
  data:{title:P('Statistics and probability','Статистика и вероятность'),pw:null,
   lead:P('Four words describe a list of numbers. Probability says how likely something is, from 0 to 1.','Четыре слова описывают набор чисел. Вероятность показывает, насколько что-то вероятно, — от 0 до 1.'),
   blocks:[
@@ -2727,7 +2848,7 @@ const TH={
     steps:[P('3x + 5 = 20','3x + 5 = 20'),P('Undo + 5: subtract 5 from both sides → 3x = 15','Убираем + 5: вычитаем 5 из обеих частей → 3x = 15'),P('Undo × 3: divide both sides by 3 → <b>x = 5</b>','Убираем × 3: делим обе части на 3 → <b>x = 5</b>')],tip:['Check · Проверка','3 × 5 + 5 = 20 ✓','3 × 5 + 5 = 20 ✓']}],
   tries:[['Next · Дальше: 5, 9, 13, …','17'],['nth term of · n-й член 2, 5, 8, 11','3n − 1'],['2x − 4 = 10','2x = 14, x = 7'],['b = 3: 4b + 2','14']]}
 };
-const THLIST=[['poly','Polygons & quadrilaterals','Многоугольники и четырёхугольники'],['geom','Angles & shapes','Углы и фигуры'],['theory','HCF & LCM','НОД и НОК'],['divis','Divisibility','Признаки делимости'],['factors','Factors & primes','Делители и простые'],['thFrac','Fractions','Дроби'],['thDec','Decimals','Десятичные'],['place','Place value & rounding','Разряды и округление'],['pct','Percentages','Проценты'],['ratio','Ratio','Пропорции'],['measure','Measurement','Измерения'],['data','Statistics','Статистика'],['alg','Algebra','Алгебра'],['ops','Written methods','Письменные вычисления'],['intneg','Integers','Целые числа'],['bodmas','Order of operations','Порядок действий']];
+const THLIST=[['decfrac','Decimals ⇄ fractions','Десятичные ⇄ обыкновенные дроби'],['solids','3D shapes & nets','Объёмные фигуры и развёртки'],['poly','Polygons & quadrilaterals','Многоугольники и четырёхугольники'],['geom','Angles & shapes','Углы и фигуры'],['theory','HCF & LCM','НОД и НОК'],['divis','Divisibility','Признаки делимости'],['factors','Factors & primes','Делители и простые'],['thFrac','Fractions','Дроби'],['thDec','Decimals','Десятичные'],['place','Place value & rounding','Разряды и округление'],['pct','Percentages','Проценты'],['ratio','Ratio','Пропорции'],['measure','Measurement','Измерения'],['data','Statistics','Статистика'],['alg','Algebra','Алгебра'],['ops','Written methods','Письменные вычисления'],['intneg','Integers','Целые числа'],['bodmas','Order of operations','Порядок действий']];
 function renderTheory(key){
   const T=TH[key];
   const tbl=t=>`<div class="pvwrap"><table class="pv units">${t.head.some(Boolean)?`<tr>${t.head.map(h=>`<th>${h}</th>`).join('')}</tr>`:''}${t.rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
@@ -2830,6 +2951,7 @@ const GX={
   exObj:XS(B('Count on in jumps. An hour has 60 minutes, not 100.','Считай прыжками. В часе 60 минут, а не 100.'),[B(`${h}:${p(m)} → ${h+1}:00 = ${a1} min`,`${h}:${p(m)} → ${h+1}:00 = ${a1} мин`),...(full?[B(`${h+1}:00 → ${h+1+full/60}:00 = ${full} min`,`${h+1}:00 → ${h+1+full/60}:00 = ${full} мин`)]:[]),B(`then ${last} min more to ${eh}:${p(em)}`,`потом ещё ${last} мин до ${eh}:${p(em)}`),B(`${a1}${full?' + '+full:''} + ${last} = ${dur} min`,`${a1}${full?' + '+full:''} + ${last} = ${dur} мин`)])})}
 };
 const TOPIC_GENS={
+ decfrac:Object.values(G7),solids:Object.values(G6),
  poly:Object.values(G5),
  intneg:[G0.iadd,G0.isub,G0.imul,G0.idiv],bodmas:[G0.ops,GX.ops2],theory:[G1.hcf,G1.lcm],divis:[G1.divis],
  place:[GX.digit,GX.roundw,G3.round,G3.cmp],ops:[GX.colsub,GX.mul2,GX.sdiv],factors:[GX.nfac,GX.prime,GX.sq],

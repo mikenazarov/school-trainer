@@ -320,13 +320,22 @@ function explain(q){
     if(q.s.endsWith("?")) return `A “right?” question: normal sentence + “oder?” at the end. The verb stays in position 2.`;
     return `In a German sentence the verb is in position 2: <b>${esc(w0)}</b> | <b>${esc(q.s.split(" ")[1])}</b> | ${esc(q.s.split(" ").slice(2).join(" "))}`; }
   case "lesen": return q.q[3]?`Look at the text: “${esc(q.q[3])}”`:"";
-  case "tijd": { const m=q.m;
+  case "tijd": return tijdExplain(q);
+  }
+  return "";
+}
+function tijdExplain(q){
+  if(q.mode==="order") return `When a sentence starts with a day or time (<b>Op ${q.r.d}</b>), the verb <b>begint</b> must come <b>2nd</b>: Op ${q.r.d} | <b>begint</b> | ${esc(q.r.v)} | om … — just like German “Am Montag <b>beginnt</b> die Pause”.`;
+  if(!KLOK_MODES.includes(q.mode)) return tijdRule(q);
+  const pre=q.h>12?`${c24(q.h,q.m)} → minus 12 → <b>${clk(q.h,q.m)}</b>. `:"", zc=`<div style="margin-top:8px">${clockSVG(q.h,q.m,{zones:true,size:150})}</div>`;
+  if(q.mode==="uit"&&/één/.test(tijdText(q.h,q.m))) return pre+`One = <b>één</b> (with accents) — not “ein” like in German.`+zc;
+  return pre+tijdRule(q)+zc;
+}
+function tijdRule(q){ { const m=q.m;
     if(q.mode==="dag") return `0:00–6:00 <b>'s nachts</b> · 6:00–12:00 <b>'s ochtends</b> · 12:00–18:00 <b>'s middags</b> · 18:00–24:00 <b>'s avonds</b>. Dutch uses the 12-hour clock: 17:00 = vijf uur 's middags.`;
     if(m>=20&&m<=40) return `From :20 to :40 Dutch counts from <b>half</b> the NEXT hour: half ${hr(q.h+1)} = ${clk(q.h,30)}. So ${clk(q.h,20)} = tien <b>voor</b> half ${hr(q.h+1)}, ${clk(q.h,25)} = vijf voor half, ${clk(q.h,35)} = vijf <b>over</b> half, ${clk(q.h,40)} = tien over half ${hr(q.h+1)}.`;
     if(m===0) return `Full hour: <b>${hr(q.h)} uur</b>. Don't forget the number: “Het is uur” is not enough.`;
     return `:05, :10, :15 → <b>over</b> this hour (vijf / tien / kwart over ${hr(q.h)}). :45, :50, :55 → <b>voor</b> the next hour (kwart / tien / vijf voor ${hr(q.h+1)}).`; }
-  }
-  return "";
 }
 
 /* pixel textures for the progress bar */
@@ -444,6 +453,69 @@ function tijdQ(mode){ const h=mode==="dag"?Math.floor(Math.random()*24):1+Math.f
 function tijdOpts(h,m){ // the right one + typical mix-ups
   const near={0:[30,55,5],5:[55,35,25],10:[50,40,20],15:[45,35,30],20:[40,10,50],25:[35,5,55],30:[0,25,35],35:[25,5,55],40:[20,10,50],45:[15,40,0],50:[10,40,20],55:[5,25,35]}[m];
   const o=[[h,m],...near.map(x=>[h,x])]; if(m===30) o[1]=[h+1,30]; return o; }
+
+/* ---- Klok leren: step-by-step lessons (Dec: rooster, Het begint om …) ---- */
+const ZONE_COL={over:"#7ce8a8",voorhalf:"#ffd36b",overhalf:"#9cd0ff",voor:"#ffaad4"};
+function clockSVG(h,m,o){ o=o||{}; const sz=o.size||170, P=(a,r)=>[100+r*Math.sin(a*Math.PI/180),100-r*Math.cos(a*Math.PI/180)];
+  let z="";
+  if(o.zones){ const n=hr(h+1), seg=[[0,90,"over","over "+hr(h)],[90,180,"voorhalf","voor half "+n],[180,270,"overhalf","over half "+n],[270,360,"voor","voor "+n]];
+    z=seg.map(([a,b,c,l])=>{const [x1,y1]=P(a,92),[x2,y2]=P(b,92),[lx,ly]=P((a+b)/2,50);
+      return `<path d="M100 100 L${x1.toFixed(1)} ${y1.toFixed(1)} A92 92 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)} Z" fill="${ZONE_COL[c]}" opacity=".55"/><text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" font-size="10.5" font-weight="800" text-anchor="middle" fill="#1d2433">${l.split(" ").length>2?`<tspan x="${lx.toFixed(1)}" dy="-3">${l.split(" ").slice(0,2).join(" ")}</tspan><tspan x="${lx.toFixed(1)}" dy="12">${l.split(" ")[2]}</tspan>`:l}</text>`;}).join("")
+      +`<text x="100" y="30" font-size="10" font-weight="900" text-anchor="middle" fill="#1d2433">uur</text><text x="100" y="178" font-size="10" font-weight="900" text-anchor="middle" fill="#1d2433">half ${n}</text>`; }
+  let t=""; for(let i=0;i<60;i++){ const [a,b]=P(i*6,92),[c,d]=P(i*6,i%5?87:81); t+=`<line x1="${a.toFixed(1)}" y1="${b.toFixed(1)}" x2="${c.toFixed(1)}" y2="${d.toFixed(1)}" stroke="#1d2433" stroke-width="${i%5?1:2.5}"/>`; }
+  const nums=o.zones?"":Array.from({length:12},(_,i)=>{const [x,y]=P((i+1)*30,70);return `<text x="${x.toFixed(1)}" y="${(y+6).toFixed(1)}" font-size="17" font-weight="900" text-anchor="middle" fill="#1d2433">${i+1}</text>`;}).join("");
+  const ha=((h%12)+m/60)*30, ma=m*6, [hx,hy]=P(ha,46), [mx,my]=P(ma,74);
+  const hands=o.noHands?"":`<line x1="100" y1="100" x2="${hx.toFixed(1)}" y2="${hy.toFixed(1)}" stroke="#1d2433" stroke-width="7" stroke-linecap="round"/><line x1="100" y1="100" x2="${mx.toFixed(1)}" y2="${my.toFixed(1)}" stroke="#e8453c" stroke-width="4.5" stroke-linecap="round"/><circle cx="100" cy="100" r="6" fill="#1d2433"/>`;
+  return `<svg viewBox="0 0 200 200" width="${sz}" height="${sz}" role="img" aria-label="${clk(h,m)}" style="display:block;margin:0 auto"><circle cx="100" cy="100" r="95" fill="#fff" stroke="#1d2433" stroke-width="5"/>${z}${t}${nums}${hands}</svg>`; }
+const KLOK_STEPS=[
+ {t:"Full hours",ic:"🕐",mins:[0],ex:[[3,0],[12,0],[7,0]],
+  rule:"Full hour = <b>number + uur</b>.<br>3:00 → <b>drie uur</b> · 12:00 → <b>twaalf uur</b>.<br>⚠️ Never just “Het is uur” — the number is a must!"},
+ {t:"Half",ic:"🕧",mins:[30,30,0],ex:[[2,30],[10,30],[12,30]],
+  rule:"Dutch <b>half</b> = half an hour <b>before</b> the next hour — exactly like German <b>halb</b>.<br>2:30 → <b>half drie</b> (half way to 3) · 10:30 → <b>half elf</b> · 12:30 → <b>half één</b>.<br>⚠️ NOT “half twee” — English “half past two” tricks you!"},
+ {t:"Kwart over · kwart voor",ic:"🕒",mins:[15,45,15,45,30],ex:[[4,15],[4,45],[12,45]],
+  rule:"<b>kwart</b> = quarter (15 minutes).<br>:15 → <b>kwart over</b> THIS hour: 4:15 = kwart over vier.<br>:45 → <b>kwart voor</b> the NEXT hour: 4:45 = kwart voor vijf."},
+ {t:"Vijf & tien over / voor",ic:"🕘",mins:[5,10,50,55,15,45],ex:[[8,10],[8,50],[11,55]],
+  rule:"Near the full hour, count from the hour.<br>:05 <b>vijf over</b> · :10 <b>tien over</b> → THIS hour (8:10 = tien over acht)<br>:50 <b>tien voor</b> · :55 <b>vijf voor</b> → the NEXT hour (8:50 = tien voor negen)"},
+ {t:"Around half — the tricky one",ic:"🌀",mins:[20,25,35,40],ex:[[2,20],[6,40],[9,25]],
+  rule:"From :20 to :40 Dutch counts from <b>half</b> (the :30 point).<br>:20 <b>tien voor half</b> · :25 <b>vijf voor half</b> · :35 <b>vijf over half</b> · :40 <b>tien over half</b><br>Half belongs to the NEXT hour: 6:40 = tien over half <b>zeven</b>.<br>💡 Trick: first find “half ___” (6:30 = half zeven), then go 10 minutes forward or back."},
+ {t:"My timetable · 14:20 & Op maandag begint…",ic:"🗓️",rooster:true,ex:[[14,20],[8,30],[12,10]],
+  rule:"The rooster uses 24-hour times, but people SAY the 12-hour time.<br>14:20 → minus 12 → 2:20 → <b>tien voor half drie</b>.<br>Sentence: <b>Op woensdag begint de muziekles om tien voor half drie.</b><br>After “Op woensdag” the verb <b>begint</b> comes 2nd — like in German!<br>One = <b>één</b> (not “ein”): Ik ben uit om tien voor één."},
+ {t:"Everything mixed",ic:"🏆",mins:MINS,ex:[[5,35],[1,45],[11,20]],
+  rule:"A mix of all steps. Stuck? Picture the coloured clock: <b style='background:#7ce8a8'>&nbsp;over&nbsp;</b> <b style='background:#ffd36b'>&nbsp;voor half&nbsp;</b> <b style='background:#9cd0ff'>&nbsp;over half&nbsp;</b> <b style='background:#ffaad4'>&nbsp;voor&nbsp;</b>"}
+];
+/* Filipp's real timetable sentences (Opdracht 6, 23 & 30 Nov) */
+const ROOSTER=[{d:"maandag",v:"de lange pauze",h:12,m:10},{d:"dinsdag",v:"wiskunde",h:10,m:30},{d:"woensdag",v:"de muziekles",h:14,m:20},
+ {d:"donderdag",v:"rekenen",h:15,m:10},{d:"vrijdag",v:"sport",h:8,m:30},{d:"maandag",v:"Nederlands",h:9,m:15},{d:"dinsdag",v:"de les",h:13,m:40},
+ {d:"woensdag",v:"gym",h:11,m:45},{d:"donderdag",v:"Chinees",h:14,m:50},{d:"vrijdag",v:"de mentorles",h:8,m:20}];
+const KLOK_MODES=["apick","aclock","awrite","r24","r24w","order","uit"];
+const c24=(h,m)=>String(h).padStart(2,"0")+":"+String(m).padStart(2,"0");
+function klokQs(i){ const st=KLOK_STEPS[i], N=st===KLOK_STEPS[6]?10:8;
+  if(st.rooster){ const modes=["r24","order","r24","uit","r24w","order","r24w","r24"];
+    return modes.map(mode=>{ if(mode==="order"){ const r=rnd(ROOSTER); return {type:"tijd",mode,h:r.h,m:r.m,r}; }
+      if(mode==="uit") return {type:"tijd",mode,h:rnd([12,12,13,15,15,16]),m:rnd([50,10,40,20,30])};
+      const r=Math.random()<.6?rnd(ROOSTER):{h:8+Math.floor(Math.random()*9),m:rnd(MINS)}; return {type:"tijd",mode,h:r.h,m:r.m}; }); }
+  const modes=["apick","aclock","awrite","apick","aclock","awrite","apick","awrite","r24","aclock"];
+  return modes.slice(0,N).map(mode=>{ let h=1+Math.floor(Math.random()*12); if(mode==="r24") h+=Math.random()<.5?12:0; return {type:"tijd",mode,h:h===24?12:h,m:rnd(st.mins),step:i}; }); }
+function klokHome(){
+  speechSynthesis&&speechSynthesis.cancel&&speechSynthesis.cancel();
+  const st=k=>{const b=S.best[k]; if(b==null) return ""; const s=b>=9?3:b>=7?2:b>=5?1:0; return "🪙".repeat(s)+`<span style="opacity:.25;filter:grayscale(1)">${"🪙".repeat(3-s)}</span>`;};
+  $("#app").innerHTML=`<div class="top"><button class="x" id="quit" aria-label="Back">✕</button><h1 style="font-size:1.3rem;margin:0">🕰️ Learn the clock · step by step</h1></div>
+   <div class="q" style="gap:10px">${clockSVG(2,40,{zones:true,noHands:true,size:230})}
+    <div style="font-weight:800;line-height:1.5;text-align:left">The Dutch clock has 4 parts:<br><b style="background:#7ce8a8">&nbsp;over&nbsp;</b> the hour · <b style="background:#ffd36b">&nbsp;voor half&nbsp;</b> · <b style="background:#9cd0ff">&nbsp;over half&nbsp;</b> · <b style="background:#ffaad4">&nbsp;voor&nbsp;</b> the next hour.<br>Go through the steps in order — each one is short.</div></div>
+   <div class="grid">${KLOK_STEPS.map((x,i)=>`<button class="tile" data-step="${i}" style="background:#e9edf2"><span class="ic">${x.ic}</span><span><b>Step ${i+1} · ${x.t}</b><span>${x.rooster?"14:20 → tien voor half drie":x.mins.length>6?"all times":[...new Set(x.mins)].map(m=>":"+String(m).padStart(2,"0")).join(" ")}</span>${st("klok"+i)?`<span class="best">${st("klok"+i)}</span>`:""}</span></button>`).join("")}</div>`;
+  $("#quit").onclick=home;
+  document.querySelectorAll("[data-step]").forEach(b=>b.onclick=()=>klokLesson(+b.dataset.step));
+}
+function klokLesson(i){
+  const x=KLOK_STEPS[i], phr=([h,m])=>`Het is ${tijdText(h,m)}.`;
+  $("#app").innerHTML=`<div class="top"><button class="x" id="quit" aria-label="Back">✕</button><h1 style="font-size:1.3rem;margin:0">${x.ic} Step ${i+1} · ${x.t}</h1></div>
+   <div class="tip" style="font-size:1.08rem;line-height:1.6">${x.rule}</div>
+   <div class="grid">${x.ex.map(([h,m])=>`<button class="tile" data-say="${esc(phr([h,m]))}" style="background:#fff;flex-direction:column;align-items:center;text-align:center">${clockSVG(h,m,{size:120})}<span><b>${h>12?c24(h,m)+" · ":""}${clk(h,m)}</b><span>Het is <b>${esc(tijdText(h,m))}</b> 🔊</span></span></button>`).join("")}</div>
+   <div class="q" style="gap:6px"><div class="hint">Where are these times on the coloured clock?</div>${clockSVG(x.ex[0][0],x.ex[0][1],{zones:true,size:210})}</div>
+   <div class="row"><button class="btn" id="go">Practise · ${i===6?10:8} questions →</button><button class="btn ghost" id="back">← Steps</button></div>`;
+  $("#quit").onclick=klokHome; $("#back").onclick=klokHome; $("#go").onclick=()=>start("klok"+i);
+  document.querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>say(b.dataset.say));
+}
 const TYPE_NAME={words:"Word quiz",spell:"Spelling",hoeren:"Listening",lesen:"Reading",artikel:"de · het",verbs:"Verb forms",praep:"aus / in",
  dialog:"Questions & answers",caps:"Capital letters",num:"Numbers",datum:"Dates",abc:"Alphabet",satz:"Sentences",tijd:"Telling the time"};
 const dayKey=d=>{d=d||new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
@@ -530,6 +602,7 @@ const GAMES={
  lesen:{name:"Reading",ic:"📖",col:"#a8f0c0",desc:"Read a short text, answer"},
  abc:{name:"Alphabet",ic:"🔤",col:"#ffaad4",desc:"Wie schreibt man das?"},
  praep:{name:"aus or in?",ic:"🏙️",col:"#9cd0ff",desc:"Ich komme aus… Ich wohne in…"},
+ klok:{name:"Learn the clock · step by step",ic:"🕰️",col:"#c3f0ca",desc:"7 short steps: uur → half → kwart → voor half · my rooster"},
  tijd:{name:"Hoe laat is het?",ic:"🕒",col:"#c3f0ca",desc:"kwart over, half, vijf voor half…"},
  tricky:{name:"Tricky ones",ic:"🎯",col:"#e9edf2",desc:"Your most-missed questions"},
  satz:{name:"Build sentences",ic:"🧩",col:"#fff07a",desc:"Put the words in order"}
@@ -542,12 +615,13 @@ function home(){
   const stars=k=>{const b=S.best[k]; if(b==null) return ""; const s=b>=9?3:b>=7?2:b>=5?1:0; return "🪙".repeat(s)+`<span style="opacity:.25;filter:grayscale(1)">${"🪙".repeat(3-s)}</span>`;};
   $("#app").innerHTML=`
   <header><div class="flag"><i></i><i></i><i></i></div>
-   <h1>Hoi, Filipp! <small>Nederlands trainer · DISK Thema 2 · Op school</small></h1>
+   <h1>Hoi, Filipp! <small>Nederlands trainer · DISK Thema 2 · Op school · de klok</small></h1>
    <div class="stats"><span class="pill" title="Coins collected">🪙 ${S.xp}</span><span class="pill" title="Days in a row">📅 ${S.streak}</span><button class="pill" id="statsBtn" title="My progress">📊 Stats</button><button class="pill" id="sfxBtn" title="Sound effects">${S.sfx===false?"🔕":"🔔"}</button>${canSpeak?`<button class="pill" id="voiceBtn" title="Voice settings">🔊</button>`:""}</div></header>
   <div class="hero">${MASCOT}<div class="bubble" id="bubble">${esc(rnd(BREZI))}</div></div>
   ${(()=>{const L=levelInfo();return `<div class="lvl"><b>Lv ${L.n} · ${L.title}</b><div class="bar"><i style="width:${L.pct}%"></i></div><span style="white-space:nowrap;font-size:.85rem">${L.left} 🪙 to next</span></div>`})()}
   <div class="grid">${tile("test",stars("test"))}</div>
   <h2>Practise</h2>
+  <div class="grid">${tile("klok","")}</div>
   <div class="grid">${["tijd","artikel",canSpeak?"hoeren":null].filter(Boolean).map(k=>tile(k,stars(k))).join("")}</div>
   <h2>Words · pages 7–9</h2>
   <div class="ftabs" id="ftabs">${Object.entries(TOPICS).map(([k,t])=>`<button class="ftab ${folder===k?"on":""}" data-f="${k}">📁 ${t.name}<small>words ${t.range}</small></button>`).join("")}<button class="ftab ${folder==="all"?"on":""}" data-f="all">📚 All<small>words 1–50</small></button></div>
@@ -610,6 +684,7 @@ function makeQuestions(g){
   if(g==="lesen") return shuffle(READ.flatMap(r=>r.q.map(q=>({type:"lesen",t:r.t,q})))).slice(0,N);
   if(g==="hoeren") return Array.from({length:N},()=>hoerenQ());
   if(g==="tricky") return trickyQuestions();
+  if(/^klok\d$/.test(g)) return klokQs(+g.slice(4));
   if(g==="tijd") return Array.from({length:N},(_,i)=>tijdQ(["say","read","read","write","say","dag","read","write","say","read"][i]));
   if(g==="test"){
     const all=Object.keys(TOPICS).flatMap(t=>TOPICS[t].items.map(x=>({t,...x})));
@@ -649,12 +724,12 @@ function hoerenQ(){
   return {type:"hoeren",say:it.de,ask:"What did you hear?",a:it.en,o};
 }
 
-function start(g){ G={g,key:GAMES[g]&&GAMES[g].topics?g+":"+folder:g,qs:makeQuestions(g),i:0,score:0,combo:0,answered:false}; if(g==="cards") return cards(); render(); }
+function start(g){ if(g==="klok") return klokHome(); G={g,key:GAMES[g]&&GAMES[g].topics?g+":"+folder:g,qs:makeQuestions(g),i:0,score:0,combo:0,answered:false}; if(g==="cards") return cards(); render(); }
 
 function shell(inner){
   const pct=G.i/G.qs.length*100;
   $("#app").innerHTML=`<div class="top"><button class="x" id="quit" aria-label="Back">✕</button><div class="bar"><i style="width:${pct}%"></i></div>${G.combo>=2?`<span class="combo">🔥x${G.combo}</span>`:""}<span class="pill">🪙 ${G.score}</span></div>${inner}`;
-  $("#quit").onclick=home;
+  $("#quit").onclick=()=>G&&/^klok\d/.test(G.g)?klokHome():home();
   document.querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>say(b.dataset.say));
 }
 const keysHTML="";
@@ -791,11 +866,54 @@ function render(){
       <div class="opts ${gap?"three":""}">${shuffle(d.o).map(o=>`<button class="opt" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div>${fbHTML}`;
     after=()=>pickWire(d.a, gap?d.q.replace("___",d.a):d.a, esc(gap?d.q.replace("___",d.a):d.q+" — "+d.a));
   }
+  else if(q.type==="tijd"&&KLOK_MODES.includes(q.mode)){
+    const {h,m,mode}=q, txt=tijdText(h,m), full=`Het is ${txt}.`, d=c24(h,m), eenTip=/één/.test(txt)?"Dutch “one” is <b>één</b> — not “ein” (German) and not “een” (= a).":"";
+    const writeFix=()=>{ const inp=$("#inp"), go=$("#go"), old=go.onclick; go.onclick=()=>{ inp.value=inp.value.replace(/^\s*(het is|het begint om|ik ben uit om)\s+/i,"").replace(/[.!]\s*$/,"").replace(/\been\b/gi,"één"); old(); };
+      inp.onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); if(G.answered) $("#next").click(); else go.onclick(); } }; };
+    if(mode==="apick"){
+      const opts=[...new Set(tijdOpts(h,m).map(([a,b])=>tijdText(a,b)))];
+      html=`<div class="q"><div class="hint">Hoe laat is het?</div>${clockSVG(h,m)}</div>
+        <div class="opts" style="grid-template-columns:1fr">${shuffle(opts).map(o=>`<button class="opt" data-v="${esc(o)}">Het is ${esc(o)}.</button>`).join("")}</div>${fbHTML}`;
+      after=()=>pickWire(txt,full,`${clk(h,m)} = ${esc(full)}`);
+    } else if(mode==="aclock"){
+      const opts=[...new Map(tijdOpts(h,m).map(([a,b])=>[clk(a,b),[a,b]])).values()];
+      html=`<div class="q"><div class="hint">Which clock is it?</div><div class="big" style="font-size:1.6rem">${esc(full)}</div>${sayBtn(full)}</div>
+        <div class="opts">${shuffle(opts).map(([a,b])=>`<button class="opt" data-v="${clk(a,b)}" style="padding:8px">${clockSVG(a,b,{size:110})}</button>`).join("")}</div>${fbHTML}`;
+      after=()=>{ pickWire(clk(h,m),null,`${esc(full)} = ${clk(h,m)}`); setTimeout(()=>say(full),250); };
+    } else if(mode==="awrite"){
+      html=`<div class="q"><div class="hint">Write the time in Dutch</div>${clockSVG(h,m)}<div style="color:var(--muted);font-weight:700">Het is …</div></div>
+        <input class="inp" id="inp" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="kwart over drie…"><button class="btn next" id="go">Check</button>${fbHTML}`;
+      after=()=>{ typeWire(txt,eenTip,full); writeFix(); };
+    } else if(mode==="r24"){
+      const r=q.r||ROOSTER.find(x=>x.h===h&&x.m===m), lead=r?`Op ${r.d} begint ${r.v} om <b>${d}</b>.`:`Het is <b>${d}</b>.`;
+      const opts=[...new Set(tijdOpts(h,m).map(([a,b])=>tijdText(a,b)))];
+      html=`<div class="q"><div class="hint">📅 Rooster — how do you SAY it?</div><div class="big" style="font-size:2.6rem">${d}</div><div style="font-weight:700">${lead}</div></div>
+        <div class="opts" style="grid-template-columns:1fr">${shuffle(opts).map(o=>`<button class="opt" data-v="${esc(o)}">om ${esc(o)}</button>`).join("")}</div>${fbHTML}`;
+      after=()=>pickWire(txt,`Het begint om ${txt}.`,`${d} = om ${esc(txt)}`);
+    } else if(mode==="r24w"){
+      const r=ROOSTER.find(x=>x.h===h&&x.m===m);
+      html=`<div class="q"><div class="hint">📅 Write the time in words</div><div class="big" style="font-size:2.6rem">${d}</div><div style="font-weight:700">${r?`Op ${r.d} begint ${esc(r.v)} om ${d}.`:""}</div><div style="color:var(--muted);font-weight:700">Het begint om …</div></div>
+        <input class="inp" id="inp" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="half negen…"><button class="btn next" id="go">Check</button>${fbHTML}`;
+      after=()=>{ typeWire(txt,eenTip,`Het begint om ${txt}.`); writeFix(); };
+    } else if(mode==="order"){
+      const r=q.r, right=`Op ${r.d} begint ${r.v} om ${txt}.`;
+      const opts=[right,`Op ${r.d} ${r.v} begint om ${txt}.`,`Op ${r.d} ${r.v} om ${txt} begint.`];
+      html=`<div class="q"><div class="hint">Which sentence is correct?</div><div class="emoji">🗓️</div><div class="big" style="font-size:1.4rem">${r.d} · ${esc(r.v)} · ${d}</div></div>
+        <div class="opts" style="grid-template-columns:1fr">${shuffle(opts).map(o=>`<button class="opt" data-v="${esc(o)}" style="font-size:1rem">${esc(o)}</button>`).join("")}</div>${fbHTML}`;
+      after=()=>pickWire(right,right,esc(right));
+    } else {
+      const wrong=txt.includes("één")?txt.replace("één","ein"):txt.replace(/(\S+)$/,"$1s");
+      const opts=[...new Set([txt,wrong,...tijdOpts(h,m).slice(1,3).map(([a,b])=>tijdText(a,b))])];
+      html=`<div class="q"><div class="hint">Hoe laat ben je uit? (school is over)</div><div class="big" style="font-size:2.6rem">${d}</div></div>
+        <div class="opts" style="grid-template-columns:1fr">${shuffle(opts).map(o=>`<button class="opt" data-v="${esc(o)}">Ik ben uit om ${esc(o)}.</button>`).join("")}</div>${fbHTML}`;
+      after=()=>pickWire(txt,`Ik ben uit om ${txt}.`,`${d} → Ik ben uit om ${esc(txt)}.`);
+    }
+  }
   else if(q.type==="tijd"){
     const {h,m,mode}=q, txt=tijdText(h,m), full=`Het is ${txt}.`, c24=String(h).padStart(2,"0")+":"+String(m).padStart(2,"0");
     if(mode==="say"){
       const opts=[...new Set(tijdOpts(h,m).map(([a,b])=>tijdText(a,b)))];
-      html=`<div class="q"><div class="hint">Hoe laat is het? Pick the Dutch</div><div class="emoji">🕒</div><div class="big" style="font-size:3rem">${clk(h,m)}</div></div>
+      html=`<div class="q"><div class="hint">Hoe laat is het? Pick the Dutch</div>${Math.random()<.5?clockSVG(h,m,{size:150}):`<div class="emoji">🕒</div><div class="big" style="font-size:3rem">${clk(h,m)}</div>`}</div>
         <div class="opts" style="grid-template-columns:1fr">${shuffle(opts).map(o=>`<button class="opt" data-v="${esc(o)}">Het is ${esc(o)}.</button>`).join("")}</div>${fbHTML}`;
       after=()=>pickWire(txt,full,`${clk(h,m)} = ${esc(full)}`);
     } else if(mode==="read"){
@@ -886,7 +1004,7 @@ function finish(){
   $("#app").innerHTML=`<div class="end"><div class="hero" style="justify-content:center">${MASCOT}<div class="bubble">${["Ga zo door! Je kunt het! 💪","Goed gedaan! 👍","Heel goed, Filipp! 🎉","WOW! Perfect! 🏆"][s]}</div></div><div class="stars">${"🪙".repeat(s)}${`<span style="opacity:.25;filter:grayscale(1)">${"🪙".repeat(3-s)}</span>`}</div>
    <h1 style="margin:10px 0">${sc} / ${n}</h1><p style="font-weight:800;font-size:1.2rem">${msg}</p>
    <div class="row" style="justify-content:center"><button class="btn" id="again">Play again</button><button class="btn ghost" id="back">Menu</button></div></div>`;
-  $("#again").onclick=()=>start(G.g); $("#back").onclick=home;
+  $("#again").onclick=()=>start(G.g); $("#back").onclick=/^klok\d/.test(G.g)?klokHome:home;
   if(s>=2){ confetti(s===3?120:50); sfxWin(); }
   if(s===3) say("Super, Filipp! Perfect!");
 }
