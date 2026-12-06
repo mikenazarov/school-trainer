@@ -333,8 +333,10 @@ function tijdExplain(q){
 }
 function tijdRule(q){ { const m=q.m;
     if(q.mode==="dag") return `0:00–6:00 <b>'s nachts</b> · 6:00–12:00 <b>'s ochtends</b> · 12:00–18:00 <b>'s middags</b> · 18:00–24:00 <b>'s avonds</b>. Dutch uses the 12-hour clock: 17:00 = vijf uur 's middags.`;
-    if(m>=20&&m<=40) return `From :20 to :40 Dutch counts from <b>half</b> the NEXT hour: half ${hr(q.h+1)} = ${clk(q.h,30)}. So ${clk(q.h,20)} = tien <b>voor</b> half ${hr(q.h+1)}, ${clk(q.h,25)} = vijf voor half, ${clk(q.h,35)} = vijf <b>over</b> half, ${clk(q.h,40)} = tien over half ${hr(q.h+1)}.`;
-    if(m===0) return `Full hour: <b>${hr(q.h)} uur</b>. Don't forget the number: “Het is uur” is not enough.`;
+    if(m>=20&&m<=40){ const n=hr(q.h+1), d=Math.abs(m-30), w=d===10?"tien":"vijf";
+      return m===30?`<b>half ${n}</b> = half way to ${n} → ${clk(q.h,30)} (like German «halb», Russian «половина следующего часа»).`
+       :`Step 1: find the half → ${clk(q.h,30)} = <b>half ${n}</b>. Step 2: ${clk(q.h,m)} is ${d} minutes ${m<30?"BEFORE":"AFTER"} it → <b>${w} ${m<30?"voor":"over"} half ${n}</b>.<br><small>🇷🇺 Сначала половина: ${clk(q.h,30)} = half ${n}. ${clk(q.h,m)} — на ${d} минут ${m<30?"раньше":"позже"} → ${w} ${m<30?"voor":"over"} half ${n}.</small>`; }
+    if(m===0) return `Full hour = number + uur: <b>${hr(q.h)} uur</b>.`+(G&&G.lastIn!=null&&!/\S+\s+uur/i.test(G.lastIn.trim())?` Don't forget the number: “Het is uur” is not enough.`:"");
     return `:05, :10, :15 → <b>over</b> this hour (vijf / tien / kwart over ${hr(q.h)}). :45, :50, :55 → <b>voor</b> the next hour (kwart / tien / vijf voor ${hr(q.h+1)}).`; }
 }
 
@@ -882,8 +884,7 @@ function render(){
   }
   else if(q.type==="tijd"&&KLOK_MODES.includes(q.mode)){
     const {h,m,mode}=q, txt=tijdText(h,m), full=`Het is ${txt}.`, d=c24(h,m), eenTip=/één/.test(txt)?"Dutch “one” is <b>één</b> — not “ein” (German) and not “een” (= a).":"";
-    const writeFix=()=>{ const inp=$("#inp"), go=$("#go"), old=go.onclick; go.onclick=()=>{ inp.value=inp.value.replace(/^\s*(het is|het begint om|ik ben uit om)\s+/i,"").replace(/[.!]\s*$/,"").replace(/\been\b/gi,"één"); old(); };
-      inp.onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); if(G.answered) $("#next").click(); else go.onclick(); } }; };
+    const writeFix=()=>{ G.clean=v=>v.replace(/^\s*(het is|het begint om|ik ben uit om)\s+/i,"").replace(/[.!]\s*$/,"").replace(/\been\b/gi,"één"); };
     if(mode==="apick"){
       const opts=[...new Set(tijdOpts(h,m).map(([a,b])=>tijdText(a,b)))];
       html=`<div class="q"><div class="hint">Hoe laat is het?</div>${clockSVG(h,m)}</div>
@@ -938,8 +939,7 @@ function render(){
     } else if(mode==="write"){
       html=`<div class="q"><div class="hint">Write the time in Dutch</div><div class="emoji">🕒</div><div class="big" style="font-size:3rem">${clk(h,m)}</div><div style="color:var(--muted);font-weight:700">Het is …</div></div>
         <input class="inp" id="inp" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="kwart over drie…"><button class="btn next" id="go">Check</button>${fbHTML}`;
-      after=()=>{ typeWire(txt,"",full); const inp=$("#inp"), go=$("#go"), old=go.onclick; go.onclick=()=>{ inp.value=inp.value.replace(/^\s*het is\s+/i,"").replace(/\been\b/gi,"één"); old(); };
-        inp.onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); if(G.answered) $("#next").click(); else go.onclick(); } }; };
+      after=()=>{ typeWire(txt,"",full); G.clean=v=>v.replace(/^\s*het is\s+/i,"").replace(/[.!]\s*$/,"").replace(/\been\b/gi,"één"); };
     } else {
       const right=`${txt} ${DAGDEEL(h)}`, opts=["'s ochtends","'s middags","'s avonds","'s nachts"].map(d=>`${txt} ${d}`);
       html=`<div class="q"><div class="hint">Morning, afternoon, evening or night?</div><div class="emoji">🌅☀️🌇🌙</div><div class="big" style="font-size:3rem">${c24}</div></div>
@@ -981,10 +981,19 @@ function pickWire(right, speak, explain, isArt){
     result(ok, ok?`${rnd(["Super!","Goed zo!","Klopt!","Heel goed!","Top!"])} <span class="ans">${explain}</span>`:`Not quite. <span class="ans">${explain}</span>`);
   });
 }
+/* spelling help: which typed words are near-misses of words in the answer */
+function lev(a,b){const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;
+  for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length];}
+function spellTip(v,right){
+  const w=s=>loose(s).replace(/[.,!?;:]/g,"").split(" ").filter(Boolean);
+  const typed=w(v),want=w(right),pairs=[];
+  typed.forEach(t=>{ if(want.includes(t)) return; const near=want.filter(x=>!typed.includes(x)&&x.length>=3&&lev(t,x)<=2).sort((a,b)=>lev(t,a)-lev(t,b))[0]; if(near&&!pairs.some(p=>p[1]===near)) pairs.push([t,near]); });
+  return pairs.length?`<div style="margin-top:6px;font-weight:700">✏️ Almost! Check the spelling: ${pairs.map(([t,n])=>`<b>${esc(n)}</b> (you wrote “${esc(t)}”)`).join(", ")}</div>`:"";
+}
 function typeWire(right, extraTip, shown, isDate, isCaps){
-  const inp=$("#inp"); wireKeys(); setTimeout(()=>inp.focus(),50);
+  const inp=$("#inp"); wireKeys(); setTimeout(()=>inp.focus(),50); G.clean=null; G.lastIn=null;
   const go=()=>{
-    if(G.answered) return; const v=inp.value; if(!v.trim()) return;
+    if(G.answered) return; const raw=inp.value; if(!raw.trim()) return; const v=G.clean?G.clean(raw):raw; G.lastIn=v;
     const r=check(v,right,isCaps); shown=shown||right;
     say(shown.replace(/^\d+ = /,""));
     if(r==="ok") return result(true,`${rnd(["Super!","Perfect!","Klopt!","Heel goed!"])} <span class="ans">${esc(shown)}</span>`);
@@ -993,10 +1002,10 @@ function typeWire(right, extraTip, shown, isDate, isCaps){
     if(r==="punct") return result(false,`So close — ${punctTip(v,right)} <span class="ans">${esc(shown)}</span>`);
     let extra="";
     if(isDate){ extra=dateTip(v,right); }
-    result(false,`Not quite. The answer is: <span class="ans">${esc(shown)}</span>${extra}${extraTip?`<div style="margin-top:6px;font-weight:700">${extraTip}</div>`:""}`);
+    result(false,`Not quite. The answer is: <span class="ans">${esc(shown)}</span><div style="margin-top:4px;color:var(--muted);font-weight:700">You wrote: “${esc(raw.trim())}”</div>${spellTip(v,right)}${extra}${extraTip?`<div style="margin-top:6px;font-weight:700">${extraTip}</div>`:""}`);
   };
   $("#go").onclick=go;
-  G.reveal=()=>{ shown=shown||right; say(shown.replace(/^\d+ = /,"")); result(false,`No problem — now you know! <span class="ans">${esc(shown)}</span>`); };
+  G.reveal=()=>{ G.lastIn=null; shown=shown||right; say(shown.replace(/^\d+ = /,"")); result(false,`No problem — now you know! <span class="ans">${esc(shown)}</span>`); };
   inp.onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); if(G.answered) $("#next").click(); else go(); } };
 }
 function dateTip(v,right){
