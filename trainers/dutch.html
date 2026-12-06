@@ -469,19 +469,19 @@ function clockSVG(h,m,o){ o=o||{}; const sz=o.size||170, P=(a,r)=>[100+r*Math.si
   return `<svg viewBox="0 0 200 200" width="${sz}" height="${sz}" role="img" aria-label="${clk(h,m)}" style="display:block;margin:0 auto"><circle cx="100" cy="100" r="95" fill="#fff" stroke="#1d2433" stroke-width="5"/>${z}${t}${nums}${hands}</svg>`; }
 const KLOK_STEPS=[
  {t:"Full hours",ic:"🕐",mins:[0],ex:[[3,0],[12,0],[7,0]],
-  rule:"Full hour = <b>number + uur</b>.<br>3:00 → <b>drie uur</b> · 12:00 → <b>twaalf uur</b>.<br>⚠️ Never just “Het is uur” — the number is a must!"},
+  rule:"Full hour = <b>number + uur</b>.<br>3:00 → <b>drie uur</b> · 12:00 → <b>twaalf uur</b>.<br>⚠️ Never just “Het is uur” — the number is a must!",ru:"Целый час = число + <b>uur</b>. 3:00 → <b>drie uur</b>. Просто «Het is uur» без числа — ошибка."},
  {t:"Half",ic:"🕧",mins:[30,30,0],ex:[[2,30],[10,30],[12,30]],
-  rule:"Dutch <b>half</b> = half an hour <b>before</b> the next hour — exactly like German <b>halb</b>.<br>2:30 → <b>half drie</b> (half way to 3) · 10:30 → <b>half elf</b> · 12:30 → <b>half één</b>.<br>⚠️ NOT “half twee” — English “half past two” tricks you!"},
+  rule:"Dutch <b>half</b> = half an hour <b>before</b> the next hour — exactly like German <b>halb</b>.<br>2:30 → <b>half drie</b> (half way to 3) · 10:30 → <b>half elf</b> · 12:30 → <b>half één</b>.<br>⚠️ NOT “half twee” — English “half past two” tricks you!",ru:"<b>half</b> = «половина СЛЕДУЮЩЕГО часа» — ровно как по-русски «половина третьего». 2:30 → <b>half drie</b> (половина третьего), 10:30 → half elf, 12:30 → half één."},
  {t:"Kwart over · kwart voor",ic:"🕒",mins:[15,45,15,45,30],ex:[[4,15],[4,45],[12,45]],
-  rule:"<b>kwart</b> = quarter (15 minutes).<br>:15 → <b>kwart over</b> THIS hour: 4:15 = kwart over vier.<br>:45 → <b>kwart voor</b> the NEXT hour: 4:45 = kwart voor vijf."},
+  rule:"<b>kwart</b> = quarter (15 minutes).<br>:15 → <b>kwart over</b> THIS hour: 4:15 = kwart over vier.<br>:45 → <b>kwart voor</b> the NEXT hour: 4:45 = kwart voor vijf.",ru:"<b>kwart</b> = четверть. :15 → <b>kwart over</b> («четверть после») ЭТОГО часа: 4:15 = kwart over vier. :45 → <b>kwart voor</b> («четверть до») СЛЕДУЮЩЕГО: 4:45 = kwart voor vijf (без четверти пять)."},
  {t:"Vijf & tien over / voor",ic:"🕘",mins:[5,10,50,55,15,45],ex:[[8,10],[8,50],[11,55]],
-  rule:"Near the full hour, count from the hour.<br>:05 <b>vijf over</b> · :10 <b>tien over</b> → THIS hour (8:10 = tien over acht)<br>:50 <b>tien voor</b> · :55 <b>vijf voor</b> → the NEXT hour (8:50 = tien voor negen)"},
+  rule:"Near the full hour, count from the hour.<br>:05 <b>vijf over</b> · :10 <b>tien over</b> → THIS hour (8:10 = tien over acht)<br>:50 <b>tien voor</b> · :55 <b>vijf voor</b> → the NEXT hour (8:50 = tien voor negen)",ru:"Рядом с целым часом считаем от часа. <b>over</b> = после, <b>voor</b> = до. 8:05 vijf over acht (пять после восьми) · 8:10 tien over acht · 8:50 tien voor negen (без десяти девять) · 8:55 vijf voor negen."},
  {t:"Around half — the tricky one",ic:"🌀",mins:[20,25,35,40],ex:[[2,20],[6,40],[9,25]],
-  rule:"From :20 to :40 Dutch counts from <b>half</b> (the :30 point).<br>:20 <b>tien voor half</b> · :25 <b>vijf voor half</b> · :35 <b>vijf over half</b> · :40 <b>tien over half</b><br>Half belongs to the NEXT hour: 6:40 = tien over half <b>zeven</b>.<br>💡 Trick: first find “half ___” (6:30 = half zeven), then go 10 minutes forward or back."},
+  rule:"From :20 to :40 Dutch counts from <b>half</b> (the :30 point).<br>:20 <b>tien voor half</b> · :25 <b>vijf voor half</b> · :35 <b>vijf over half</b> · :40 <b>tien over half</b><br>Half belongs to the NEXT hour: 6:40 = tien over half <b>zeven</b>.<br>💡 Trick: first find “half ___” (6:30 = half zeven), then go 10 minutes forward or back.",ru:"С :20 до :40 считаем от ПОЛОВИНЫ. Сначала найди половину: 6:30 = <b>half zeven</b> (половина седьмого). 6:20 — за 10 минут ДО половины → <b>tien voor half zeven</b>. 6:25 → vijf voor half zeven. 6:35 — 5 минут ПОСЛЕ половины → <b>vijf over half zeven</b>. 6:40 → tien over half zeven."},
  {t:"My timetable · 14:20 & Op maandag begint…",ic:"🗓️",rooster:true,ex:[[14,20],[8,30],[12,10]],
-  rule:"The rooster uses 24-hour times, but people SAY the 12-hour time.<br>14:20 → minus 12 → 2:20 → <b>tien voor half drie</b>.<br>Sentence: <b>Op woensdag begint de muziekles om tien voor half drie.</b><br>After “Op woensdag” the verb <b>begint</b> comes 2nd — like in German!<br>One = <b>één</b> (not “ein”): Ik ben uit om tien voor één."},
+  rule:"The rooster uses 24-hour times, but people SAY the 12-hour time.<br>14:20 → minus 12 → 2:20 → <b>tien voor half drie</b>.<br>Sentence: <b>Op woensdag begint de muziekles om tien voor half drie.</b><br>After “Op woensdag” the verb <b>begint</b> comes 2nd — like in German!<br>One = <b>één</b> (not “ein”): Ik ben uit om tien voor één.",ru:"В расписании время 24-часовое, а говорят 12-часовое: 14:20 → минус 12 → 2:20 → <b>tien voor half drie</b>. Порядок слов: «Op woensdag <b>begint</b> de les om…» — после «Op woensdag» глагол идёт вторым, как в немецком. Один = <b>één</b> (не «ein»)."},
  {t:"Everything mixed",ic:"🏆",mins:MINS,ex:[[5,35],[1,45],[11,20]],
-  rule:"A mix of all steps. Stuck? Picture the coloured clock: <b style='background:#7ce8a8'>&nbsp;over&nbsp;</b> <b style='background:#ffd36b'>&nbsp;voor half&nbsp;</b> <b style='background:#9cd0ff'>&nbsp;over half&nbsp;</b> <b style='background:#ffaad4'>&nbsp;voor&nbsp;</b>"}
+  rule:"A mix of all steps. Stuck? Picture the coloured clock: <b style='background:#7ce8a8'>&nbsp;over&nbsp;</b> <b style='background:#ffd36b'>&nbsp;voor half&nbsp;</b> <b style='background:#9cd0ff'>&nbsp;over half&nbsp;</b> <b style='background:#ffaad4'>&nbsp;voor&nbsp;</b>",ru:"Всё вперемешку. Сначала реши: время ближе к целому часу (:05 :10 :15 / :45 :50 :55) или к половине (:20 :25 / :35 :40)?"}
 ];
 /* Filipp's real timetable sentences (Opdracht 6, 23 & 30 Nov) */
 const ROOSTER=[{d:"maandag",v:"de lange pauze",h:12,m:10},{d:"dinsdag",v:"wiskunde",h:10,m:30},{d:"woensdag",v:"de muziekles",h:14,m:20},
@@ -496,20 +496,34 @@ function klokQs(i){ const st=KLOK_STEPS[i], N=st===KLOK_STEPS[6]?10:8;
       const r=Math.random()<.6?rnd(ROOSTER):{h:8+Math.floor(Math.random()*9),m:rnd(MINS)}; return {type:"tijd",mode,h:r.h,m:r.m}; }); }
   const modes=["apick","aclock","awrite","apick","aclock","awrite","apick","awrite","r24","aclock"];
   return modes.slice(0,N).map(mode=>{ let h=1+Math.floor(Math.random()*12); if(mode==="r24") h+=Math.random()<.5?12:0; return {type:"tijd",mode,h:h===24?12:h,m:rnd(st.mins),step:i}; }); }
+
+const LIT={0:["three o'clock","ровно три"],5:["five past three","пять после трёх"],10:["ten past three","десять после трёх"],15:["quarter past three","четверть после трёх"],
+ 20:["ten before half-four","десять до половины четвёртого"],25:["five before half-four","пять до половины четвёртого"],30:["half (way to) four","половина четвёртого"],
+ 35:["five past half-four","пять после половины четвёртого"],40:["ten past half-four","десять после половины четвёртого"],45:["quarter to four","без четверти четыре"],50:["ten to four","без десяти четыре"],55:["five to four","без пяти четыре"]};
+const ZONE_OF=m=>m<=15?"over":m<30?"voorhalf":m<=40?"overhalf":m===30?"overhalf":"voor";
+function klokTable(){ return `<div class="q" style="gap:8px;text-align:left"><div class="hint">One hour, every 5 minutes · Один час по 5 минут</div>
+  <table style="width:100%;border-collapse:collapse;font-weight:700;font-size:.98rem">${MINS.map(m=>`<tr style="background:${m===0?"#ffffff":m===30?"#e9edf2":ZONE_COL[ZONE_OF(m)]}55;border-bottom:1px solid #dde">
+   <td style="padding:6px 8px;font-family:'Lilita One';font-size:1.15rem;white-space:nowrap">3:${String(m).padStart(2,"0")}</td>
+   <td style="padding:6px 4px"><button class="pill" data-say="Het is ${esc(tijdText(3,m))}." style="cursor:pointer">🔊</button></td>
+   <td style="padding:6px 8px"><b>${esc(tijdText(3,m))}</b><br><small style="color:var(--muted)">${LIT[m][0]}</small></td>
+   <td style="padding:6px 8px;color:#445">${LIT[m][1]}</td></tr>`).join("")}</table>
+  <div style="font-size:.95rem;line-height:1.5">💡 <b>half vier</b> = 3:30 — like Russian «половина четвёртого» and German «halb vier». Everything from 3:20 to 3:40 is counted from this half. · Всё с 3:20 до 3:40 считаем от «половины четвёртого».</div></div>`; }
 function klokHome(){
   speechSynthesis&&speechSynthesis.cancel&&speechSynthesis.cancel();
   const st=k=>{const b=S.best[k]; if(b==null) return ""; const s=b>=9?3:b>=7?2:b>=5?1:0; return "🪙".repeat(s)+`<span style="opacity:.25;filter:grayscale(1)">${"🪙".repeat(3-s)}</span>`;};
   $("#app").innerHTML=`<div class="top"><button class="x" id="quit" aria-label="Back">✕</button><h1 style="font-size:1.3rem;margin:0">🕰️ Learn the clock · step by step</h1></div>
    <div class="q" style="gap:10px">${clockSVG(2,40,{zones:true,noHands:true,size:230})}
     <div style="font-weight:800;line-height:1.5;text-align:left">The Dutch clock has 4 parts:<br><b style="background:#7ce8a8">&nbsp;over&nbsp;</b> the hour · <b style="background:#ffd36b">&nbsp;voor half&nbsp;</b> · <b style="background:#9cd0ff">&nbsp;over half&nbsp;</b> · <b style="background:#ffaad4">&nbsp;voor&nbsp;</b> the next hour.<br>Go through the steps in order — each one is short.</div></div>
+   ${klokTable()}
    <div class="grid">${KLOK_STEPS.map((x,i)=>`<button class="tile" data-step="${i}" style="background:#e9edf2"><span class="ic">${x.ic}</span><span><b>Step ${i+1} · ${x.t}</b><span>${x.rooster?"14:20 → tien voor half drie":x.mins.length>6?"all times":[...new Set(x.mins)].map(m=>":"+String(m).padStart(2,"0")).join(" ")}</span>${st("klok"+i)?`<span class="best">${st("klok"+i)}</span>`:""}</span></button>`).join("")}</div>`;
   $("#quit").onclick=home;
+  document.querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>say(b.dataset.say));
   document.querySelectorAll("[data-step]").forEach(b=>b.onclick=()=>klokLesson(+b.dataset.step));
 }
 function klokLesson(i){
   const x=KLOK_STEPS[i], phr=([h,m])=>`Het is ${tijdText(h,m)}.`;
   $("#app").innerHTML=`<div class="top"><button class="x" id="quit" aria-label="Back">✕</button><h1 style="font-size:1.3rem;margin:0">${x.ic} Step ${i+1} · ${x.t}</h1></div>
-   <div class="tip" style="font-size:1.08rem;line-height:1.6">${x.rule}</div>
+   <div class="tip" style="font-size:1.08rem;line-height:1.6">${x.rule}<div style="margin-top:10px;padding-top:8px;border-top:2px dashed #ccd;font-size:.98rem">🇷🇺 ${x.ru}</div></div>
    <div class="grid">${x.ex.map(([h,m])=>`<button class="tile" data-say="${esc(phr([h,m]))}" style="background:#fff;flex-direction:column;align-items:center;text-align:center">${clockSVG(h,m,{size:120})}<span><b>${h>12?c24(h,m)+" · ":""}${clk(h,m)}</b><span>Het is <b>${esc(tijdText(h,m))}</b> 🔊</span></span></button>`).join("")}</div>
    <div class="q" style="gap:6px"><div class="hint">Where are these times on the coloured clock?</div>${clockSVG(x.ex[0][0],x.ex[0][1],{zones:true,size:210})}</div>
    <div class="row"><button class="btn" id="go">Practise · ${i===6?10:8} questions →</button><button class="btn ghost" id="back">← Steps</button></div>`;
