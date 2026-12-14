@@ -2638,6 +2638,253 @@ const G7={
   return mkQ({t:'dec',type:'num',a:v,q:{en:`A number line goes from ${dn(start)} to ${dn(+(start+10*step).toFixed(k))}, split into 10 equal steps. Point A is on step ${i}. What number is A?`,ru:`Числовая прямая от ${dn(start)} до ${dn(+(start+10*step).toFixed(k))} разбита на 10 равных шагов. Точка A — на ${i}-м шаге. Какое это число?`},
    exObj:XS(B('Find the size of one step: (end − start) ÷ number of steps.','Найди размер одного шага: (конец − начало) ÷ число шагов.'),[B(`One step = ${dn(step)}`,`Один шаг = ${dn(step)}`),B(`${dn(start)} + ${i} × ${dn(step)} = ${dn(v)}`,`${dn(start)} + ${i} × ${dn(step)} = ${dn(v)}`)])})}
 };
+/* week 8: Worksheet 2 — decimals: place value, comparing, ordering, rounding, × and ÷ (Dec) */
+const PLN=[['tenths','десятые'],['hundredths','сотые'],['thousandths','тысячные']];
+const fmt=n=>n.toLocaleString('en-US');
+function nlineSvg(s,k,lab='A'){const n=45,x0=20,x1=540,dx=(x1-x0)/n;let t='';
+  for(let i=0;i<=n;i++){const x=(x0+i*dx).toFixed(1),big=i%5===0;t+=`<line x1="${x}" y1="${big?26:33}" x2="${x}" y2="${big?54:47}" stroke="var(--ink)" stroke-width="${big?2:1}"/>`;
+   if(big)t+=`<text x="${x}" y="72" font-size="14" text-anchor="middle" fill="var(--ink)">${(s+i/50).toFixed(1)}</text>`}
+  const px=(x0+k*dx).toFixed(1);
+  return `<svg viewBox="0 0 560 80" width="540" style="width:540px;max-width:88vw;height:auto;display:block;margin:6px auto" role="img" aria-label="number line"><line x1="${x0-10}" y1="40" x2="${x1+10}" y2="40" stroke="var(--ink)" stroke-width="2"/>${t}<circle cx="${px}" cy="40" r="6" fill="#d62828"/><text x="${px}" y="17" font-size="16" font-weight="700" text-anchor="middle" fill="#d62828">${lab}</text></svg>`}
+const G8={
+ dplace(){const p=RN(1,3),L=RN(p,3),d=Array.from({length:L},()=>RN(0,9));d[p-1]=RN(1,9);d[L-1]=RN(1,9);
+  const w=RN(0,99),s=`${w}.${d.join('')}`,i=String(w).length+p,dig=d[p-1],val=(dig/10**p).toFixed(p);
+  return mkQ({t:'place',type:'choice',a:p-1,expr:`${s.slice(0,i)}<u style="text-decoration-thickness:3px">${s[i]}</u>${s.slice(i+1)}`,q:{en:'What is the place value of the underlined digit?',ru:'В каком разряде стоит подчёркнутая цифра?'},c:PLN.map(x=>({en:x[0],ru:x[1]})),
+   exObj:XS(B('Count from the POINT: 1st place after it = tenths, 2nd = hundredths, 3rd = thousandths.','Считай от ТОЧКИ: 1-е место после неё — десятые, 2-е — сотые, 3-е — тысячные.'),
+    [B(`${dig} is in place ${p} after the point → ${PLN[p-1][0]}`,`${dig} стоит на ${p}-м месте после точки → ${PLN[p-1][1]}`),B(`Its value: ${dig} ${PLN[p-1][0]} = ${val}`,`Её значение: ${dig} ${PLN[p-1][1]} = ${val}`)],
+    B('In the worksheet: in 12.84 the 8 is the 1st digit after the point → 8 TENTHS (0.8), not hundredths.','В листе: в 12.84 восьмёрка — первая после точки → 8 ДЕСЯТЫХ (0.8), а не сотых.'))})},
+ dbuild(){const T=RN(1,9),O=RN(0,9),pl=SH([1,2,3]).slice(0,RN(1,2)).sort(),ds=pl.map(p=>[p,RN(1,9)]),mx=Math.max(...pl);
+  let v=T*10+O;ds.forEach(([p,d])=>v+=d/10**p);const ans=+v.toFixed(mx),cols=[1,2,3].slice(0,mx).map(p=>{const x=ds.find(y=>y[0]===p);return x?x[1]:0}).join(' ');
+  return mkQ({t:'place',type:'num',a:ans,q:{en:`Write as a number: ${T} tens, ${O} ones, ${ds.map(([p,d])=>`${d} ${PLN[p-1][0]}`).join(' and ')}.`,ru:`Запиши числом: ${T} десятков, ${O} единиц, ${ds.map(([p,d])=>`${d} ${PLN[p-1][1]}`).join(' и ')}.`},
+   exObj:XS(B('Every digit goes into its own column: tens | ones . tenths | hundredths | thousandths. An empty column gets 0.','Каждая цифра — в свой столбик: десятки | единицы . десятые | сотые | тысячные. Пустой столбик — 0.'),
+    [B(`${T} tens and ${O} ones → ${T*10+O}`,`${T} десятков и ${O} единиц → ${T*10+O}`),B(`After the point: ${cols} → ${ans.toFixed(mx)}`,`После точки: ${cols} → ${ans.toFixed(mx)}`)],
+    B('In the worksheet: 4 tens, 2 ones and 7 hundredths = 42.07 (not 2.47): 4 tens make 40, and there are no tenths → 0.','В листе: 4 десятка, 2 единицы и 7 сотых = 42.07 (а не 2.47): 4 десятка — это 40, десятых нет → 0.'))})},
+ dcmp(){const a=RN(1,9),b=RN(1,9),w=RN(0,9),k=RN(0,3);let x,y;
+  if(k===0){x=`${w}.${a}${b}`;y=`${w}.${a}0${b}`}else if(k===1){x=`${w}.0${a}`;y=`${w}.${a}`}else if(k===2){x=`${w}.${a}0`;y=`${w}.${a}`}else{x=`${w}.${a}`;y=`${w}.${a-1}${RN(5,9)}${RN(1,9)}`}
+  if(Math.random()<.5)[x,y]=[y,x];
+  const L=Math.max(x.length,y.length),px=x.padEnd(L,'0'),py=y.padEnd(L,'0'),r=+x>+y?1:+x<+y?0:2;
+  return mkQ({t:'place',type:'choice',a:r,expr:`${x} &nbsp;?&nbsp; ${y}`,q:{en:'Choose &lt;, &gt; or =',ru:'Выбери &lt;, &gt; или ='},c:['<','>','='],
+   exObj:XS(B('Give both numbers the SAME number of decimal places (add zeros at the end), then compare like whole numbers.','Сделай знаков после точки ПОРОВНУ (допиши нули в конце), потом сравнивай как целые числа.'),
+    [B(`${x} → ${px}, ${y} → ${py}`,`${x} → ${px}, ${y} → ${py}`),B(`${px.replace('.','').replace(/^0+/,'')||0} ${['<','>','='][r]} ${py.replace('.','').replace(/^0+/,'')||0} → ${x} ${['<','>','='][r]} ${y}`,`${px.replace('.','').replace(/^0+/,'')||0} ${['<','>','='][r]} ${py.replace('.','').replace(/^0+/,'')||0} → ${x} ${['<','>','='][r]} ${y}`)],
+    B('A longer number is NOT bigger. In the worksheet: 0.45 > 0.405, because 0.450 > 0.405.','Длиннее — не значит больше. В листе: 0.45 > 0.405, потому что 0.450 > 0.405.'))})},
+ dorder(){const a=RN(1,8),b=RN(a+1,9),w=RN(1,9),S=SH([`${w}.${a}0${b}`,`${w}.${a}${b}`,`${w}.0${a}${b}`,`${w}.${b}${a}`,`${w}.${a}`]);
+  const asc=S.slice().sort((x,y)=>x-y),key=l=>l.join(',  ');const set=new Set([key(asc)]);
+  [asc.slice().reverse(),S.slice().sort((x,y)=>x.length-y.length||x.localeCompare(y))].forEach(l=>set.add(key(l)));
+  while(set.size<4)set.add(key(SH(S.slice())));
+  const opts=SH([...set].slice(0,4)),L=Math.max(...S.map(s=>s.length));
+  return mkQ({t:'place',type:'choice',a:opts.indexOf(key(asc)),expr:S.join(', '),q:{en:'Which list is in ascending order (smallest → largest)?',ru:'Где числа стоят по возрастанию (от меньшего к большему)?'},c:opts,
+   exObj:XS(B('Add zeros so all numbers have the same number of decimal places. Then order them like whole numbers.','Допиши нули, чтобы у всех было поровну знаков после точки. Потом упорядочи как целые.'),
+    [B(S.map(s=>`${s} → ${s.padEnd(L,'0')}`).join(' · '),S.map(s=>`${s} → ${s.padEnd(L,'0')}`).join(' · ')),B(`Smallest → largest: ${asc.join(', ')}`,`От меньшего к большему: ${asc.join(', ')}`)],
+    B('In the worksheet 2.045 was put near the end — but it is the SMALLEST (0 tenths).','В листе 2.045 стояло почти в конце — а это САМОЕ МАЛЕНЬКОЕ (0 десятых).'))})},
+ dround(){const p=RN(0,3);let N;do{N=RN(0,20)*10000+RN(1000,9999);
+   if(Math.random()<.45){const s=String(N).split(''),Ln=s.length,i9=Ln-5+p,nx=Ln-4+p;s[i9]='9';s[nx]=String(RN(5,9));N=+s.join('')}}while(N%10===0||N<1000);
+  const m=10**(4-p),r=Math.floor((N+m/2)/m),ans=r/10**p,xs=(N/1e4).toFixed(4),dot=xs.indexOf('.'),kept=p?xs.slice(0,dot+1+p):xs.slice(0,dot),rest=xs.slice(kept.length),nx=+rest.replace('.','')[0];
+  const TO=[['the nearest whole number','до целых'],['1 decimal place (tenths)','до десятых (1 знак после точки)'],['2 decimal places (hundredths)','до сотых (2 знака)'],['the nearest thousandth (3 decimal places)','до тысячных (3 знака)']][p];
+  return mkQ({t:'place',type:'num',a:ans,expr:xs,q:{en:`Round to ${TO[0]}.`,ru:`Округли ${TO[1]}.`},
+   exObj:XS(B('Keep the digits you need, look at the NEXT digit: 0–4 → keep, 5–9 → add 1. Everything after it is dropped.','Оставь нужные цифры и посмотри на СЛЕДУЮЩУЮ: 0–4 → оставляем, 5–9 → прибавляем 1. Всё, что дальше, отбрасываем.'),
+    [B(`${kept} | ${rest}`,`${kept} | ${rest}`),B(`Next digit: ${nx} → ${nx>=5?'5 or more, round UP':'less than 5, keep'}`,`Следующая цифра: ${nx} → ${nx>=5?'5 или больше, округляем ВВЕРХ':'меньше 5, оставляем'}`),B(`Answer: ${ans.toFixed(p)}${p&&ans.toFixed(p).endsWith('0')?` (the 0 at the end shows ${p} decimal places; ${ans.toFixed(p)} = ${dn(ans)})`:''}`,`Ответ: ${ans.toFixed(p)}${p&&ans.toFixed(p).endsWith('0')?` (ноль в конце показывает ${p} знака; ${ans.toFixed(p)} = ${dn(ans)})`:''}`)],
+    B('Rounding makes the number SHORTER — it never adds digits. In the worksheet: 6.384 → 6 (not 6.401); 0.5982 → 0.60 (9 + 1 = 10, carry); 3.1495 → 3.150.','Округление делает число КОРОЧЕ, цифр не добавляет. В листе: 6.384 → 6 (а не 6.401); 0.5982 → 0.60 (9 + 1 = 10, перенос); 3.1495 → 3.150.'))})},
+ dnline(){const s=RN(10,80)/10;let k;do{k=RN(1,44)}while(k%5===0);const v=+(s+k/50).toFixed(2),big=+(s+Math.floor(k/5)/10).toFixed(1),sm=k%5;
+  return mkQ({t:'dec',type:'num',a:v,expr:nlineSvg(s,k),q:{en:'What number is at point A?',ru:'Какое число в точке A?'},
+   exObj:XS(B('Find the size of ONE small step: between two big marks (0.1) there are 5 small steps → 0.1 ÷ 5 = 0.02.','Найди размер ОДНОГО маленького шага: между большими делениями (0.1) — 5 шажков → 0.1 ÷ 5 = 0.02.'),
+    [B(`The nearest big mark on the left is ${big.toFixed(1)}`,`Ближайшее большое деление слева — ${big.toFixed(1)}`),B(`A is ${sm} small step${sm>1?'s':''} further: ${big.toFixed(1)} + ${sm} × 0.02 = ${v.toFixed(2)}`,`A дальше на ${sm} шаж${sm>1?'ка':'ок'}: ${big.toFixed(1)} + ${sm} × 0.02 = ${v.toFixed(2)}`)],
+    B('Always count how many small steps fit between the big marks — it is not always 10!','Всегда считай, сколько маленьких шагов между большими делениями, — не всегда 10!'))})},
+ ddivw(){const k=PK([2,4,5,6,8]);let r;do{r=Math.random()<.5?RN(11,99)/10:RN(10,99)/10+.05}while(Number.isInteger(r));r=+r.toFixed(2);const a=+(r*k).toFixed(2);
+  const word=Math.random()<.4?PK([['A ribbon','Лента','m','м','cut into','разрезали на','equal pieces','равных кусков','each piece','каждого куска'],['A rope','Верёвка','m','м','cut into','разрезали на','equal pieces','равных частей','each piece','каждой части'],['Juice','Сок','L','л','poured equally into','разлили поровну в','bottles','бутылок','each bottle','в каждой бутылке']]):null;
+  return mkQ({t:'dec',type:'num',a:r,unit:word?word[2]:undefined,expr:word?undefined:`${dn(a)} ÷ ${k}`,q:word?{en:`${word[0]} of ${dn(a)} ${word[2]} is ${word[4]} ${k} ${word[6]}. How much is ${word[8]}?`,ru:`${word[1]} ${dn(a)} ${word[3]} ${word[5]} ${k} ${word[7]}. Сколько ${word[9]}?`}:undefined,
+   exObj:XS(B('Divide like whole numbers, but put the point in the answer straight ABOVE the point in the number. If something is left over, write a 0 and keep dividing.','Дели как целые, но точку в ответе ставь прямо НАД точкой в числе. Если остался остаток — допиши 0 и дели дальше.'),
+    [B(`Estimate: ${dn(a)} ÷ ${k} ≈ ${Math.round(a)} ÷ ${k} ≈ ${dn(Math.round(Math.round(a)/k*10)/10)}`,`Прикидка: ${dn(a)} ÷ ${k} ≈ ${Math.round(a)} ÷ ${k} ≈ ${dn(Math.round(Math.round(a)/k*10)/10)}`),B(`${dn(a)} ÷ ${k} = ${dn(r)}`,`${dn(a)} ÷ ${k} = ${dn(r)}`),B(`Check: ${dn(r)} × ${k} = ${dn(a)} ✓`,`Проверка: ${dn(r)} × ${k} = ${dn(a)} ✓`)],
+    B('In the worksheet: 14.8 ÷ 4 = 3.7 (37 was written — the point was lost; 37 × 4 = 148, not 14.8). 19.5 ÷ 6 = 3.25 (after 3 left over, write 0: 30 ÷ 6 = 5).','В листе: 14.8 ÷ 4 = 3.7 (было написано 37 — потерялась точка; 37 × 4 = 148, а не 14.8). 19.5 ÷ 6 = 3.25 (остался 3 — пишем 0: 30 ÷ 6 = 5).'))})},
+ dmulw(){const p=PK([1,1,2]);let x;do{x=RN(11,p===1?999:9999)/10**p}while(Number.isInteger(x*10**(p-1)));const k=RN(3,9),ans=+(x*k).toFixed(p),X=Math.round(x*10**p);
+  return mkQ({t:'dec',type:'num',a:ans,expr:`${dn(x)} × ${k}`,
+   exObj:XS(B('Forget the point, multiply whole numbers, then put back as many decimal places as the question had.','Забудь про точку, умножь целые числа, потом верни столько знаков после точки, сколько было в примере.'),
+    [B(`${X} × ${k} = ${X*k}`,`${X} × ${k} = ${X*k}`),B(`${dn(x)} has ${p} decimal place${p>1?'s':''} → ${ans.toFixed(p)}`,`В ${dn(x)} ${p} знак${p>1?'а':''} после точки → ${ans.toFixed(p)}`)],
+    B(`Estimate: ${Math.round(x)} × ${k} = ${Math.round(x)*k} — the answer must be close. In the sheet 108.36 × 4 = 433.44 (437.44 had a carrying slip).`,`Прикидка: ${Math.round(x)} × ${k} = ${Math.round(x)*k} — ответ должен быть рядом. В листе 108.36 × 4 = 433.44 (в 437.44 ошибка в переносе).`))})},
+ dmixed(){const D=[[1,2,'5'],[1,4,'25'],[3,4,'75'],[1,5,'2'],[2,5,'4'],[3,5,'6'],[4,5,'8'],[1,8,'125'],[3,8,'375'],[7,20,'35'],[9,20,'45'],[1,25,'04']],[n,d,s]=PK(D),w=RN(1,9);
+  const ok=`${w} ${n}/${d}`,opts=SH([ok,`${w} ${s}/${s.length===1?100:10}`,`${w+1} ${n}/${d}`,`${n}/${d}`]),den=10**s.length,g=gcd(+s,den);
+  return mkQ({t:'frac',type:'choice',a:opts.indexOf(ok),expr:`${w}.${s}`,q:{en:'Write as a mixed number in lowest terms.',ru:'Запиши смешанным числом и сократи.'},c:opts,
+   exObj:XS(B('The whole part stays in front. The decimal part becomes a fraction over 10, 100 or 1000 — then simplify.','Целая часть остаётся впереди. Дробную часть пишем над 10, 100 или 1000 — потом сокращаем.'),
+    [B(`${w}.${s} = ${w} + ${s}/${den}`,`${w}.${s} = ${w} + ${s}/${den}`),B(`${s}/${den} ÷ ${g} = ${n}/${d}`,`${s}/${den} ÷ ${g} = ${n}/${d}`),B(`→ ${ok}`,`→ ${ok}`)],
+    B('In the worksheet 4.75 was left empty: 4.75 = 4 75/100 = 4 3/4.','В листе 4.75 осталось пустым: 4.75 = 4 75/100 = 4 3/4.'))})},
+ dacc(){const w=RN(1,9),a=RN(1,9),x=`${w}.${a}0${RN(1,4)}${RN(1,9)}`,one=`${w}.${a}`,two=`${w}.${a}0`;
+  const opts=[{en:`Same value, but ${two} is more accurate`,ru:`Значение одинаковое, но ${two} точнее`},{en:`Different values, ${one} is more accurate`,ru:`Значения разные, ${one} точнее`},{en:'Same value and same accuracy',ru:'Значение одинаковое и точность одинаковая'},{en:`${two} is bigger than ${one}`,ru:`${two} больше, чем ${one}`}];
+  return mkQ({t:'place',type:'choice',a:0,q:{en:`${x} rounded to 1 d.p. is ${one}, to 2 d.p. it is ${two}. What is true?`,ru:`${x}, округлённое до 1 знака, — ${one}, до 2 знаков — ${two}. Что верно?`},c:opts,
+   exObj:XS(B('A 0 at the END after the point does not change the value: 1.5 = 1.50. But 1.50 tells us the hundredths too — so it is more accurate.','Ноль в КОНЦЕ после точки не меняет значение: 1.5 = 1.50. Но 1.50 сообщает ещё и сотые — поэтому оно точнее.'),
+    [B(`${two} is only ${(+x-+two).toFixed(4)} away from ${x}; ${one} tells us nothing about the hundredths.`,`${two} отличается от ${x} всего на ${(+x-+two).toFixed(4)}; ${one} ничего не говорит о сотых.`)],
+    B('Real life: prices — €1.50, not €1.5.','В жизни: цены — 1.50 €, а не 1.5 €.'))})},
+ shift(){return G3.shift()},
+ f2d(){return G7.f2d()}
+};
+
+/* week 9: Worksheet — lines, angles and geometric shapes (chapter 5) */
+function angSvg(deg,[p1,v,p2],arc=true){
+  const R=150,rad=deg*Math.PI/180,bx=R*Math.cos(rad),by=-R*Math.sin(rad),ux=Math.cos(rad),uy=-Math.sin(rad);
+  const x0=Math.min(0,bx)-28,x1=Math.max(R,bx)+28,y0=Math.min(0,by)-28,y1=30,ar=26;
+  const lab=(x,y,t)=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="17" font-weight="700" text-anchor="middle" fill="var(--ink)">${t}</text>`;
+  return `<svg viewBox="${x0.toFixed(1)} ${y0.toFixed(1)} ${(x1-x0).toFixed(1)} ${(y1-y0).toFixed(1)}" width="${Math.round(Math.min(330,(x1-x0)*1.3))}" style="display:block;margin:6px auto;max-width:80vw;width:${Math.round(Math.min(330,(x1-x0)*1.3))}px;height:auto" role="img" aria-label="angle">
+   <line x1="0" y1="0" x2="${R}" y2="0" stroke="var(--ink)" stroke-width="2.5"/><line x1="0" y1="0" x2="${bx.toFixed(1)}" y2="${by.toFixed(1)}" stroke="var(--ink)" stroke-width="2.5"/>
+   ${arc?`<path d="M${ar} 0 A${ar} ${ar} 0 0 0 ${(ar*ux).toFixed(1)} ${(ar*uy).toFixed(1)}" fill="none" stroke="#d62828" stroke-width="2"/>`:''}
+   ${lab(R,22,p1)}${lab(bx+ux*16,by+uy*16+6,p2)}${lab(-14,20,v)}</svg>`}
+const pol=(t,r)=>[r*Math.cos(t*Math.PI/180),-r*Math.sin(t*Math.PI/180)];
+const sv=(vb,w,body)=>`<svg viewBox="${vb}" width="${w}" style="display:block;margin:6px auto;max-width:80vw;width:${w}px;height:auto" role="img" aria-label="diagram">${body}</svg>`;
+const ray=(t,r=115)=>{const [x,y]=pol(t,r);return `<line x1="0" y1="0" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--ink)" stroke-width="2.5"/>`};
+const tx=(t,r,s,c='var(--ink)',fs=15)=>{const [x,y]=pol(t,r);return `<text x="${x.toFixed(1)}" y="${(y+5).toFixed(1)}" font-size="${fs}" font-weight="700" text-anchor="middle" fill="${c}">${s}</text>`};
+function crossSvg(a,q){return sv('-130 -130 260 260',230,ray(0,120)+ray(180,120)+ray(a,120)+ray(a+180,120)+tx(a/2,48,a+'°')+(q===0?tx(180+a/2,48,'?','#d62828',20):tx(90+a/2,48,'?','#d62828',20)))}
+const ANG=[['acute','острый',v=>v<90],['right','прямой',v=>v===90],['obtuse','тупой',v=>v>90&&v<180],['straight','развёрнутый',v=>v===180],['reflex','больше развёрнутого (reflex)',v=>v>180&&v<360],['revolution','полный (revolution)',v=>v===360]];
+const ANG_EX=XS(B('acute < 90° · right = 90° · obtuse 90°–180° · straight = 180° · reflex 180°–360° · revolution = 360°','острый < 90° · прямой = 90° · тупой 90°–180° · развёрнутый = 180° · reflex 180°–360° · полный = 360°'),[B('Compare the angle with 90°, 180° and 360°.','Сравни угол с 90°, 180° и 360°.')]);
+const TERMS=[['ray','луч','a part of a line with ONE starting point that goes on forever in one direction','часть прямой с ОДНИМ началом, уходит бесконечно в одну сторону'],
+ ['line segment','отрезок','a part of a line between TWO endpoints','часть прямой между ДВУМЯ концами'],
+ ['line','прямая','goes on forever in BOTH directions','уходит бесконечно в ОБЕ стороны'],
+ ['point of intersection','точка пересечения','the exact point where two lines cross','точка, где пересекаются две прямые'],
+ ['vertex','вершина угла','the common endpoint where the two arms (rays) of an angle meet','общая точка, где сходятся две стороны (луча) угла'],
+ ['parallel lines','параллельные прямые','lines in the same plane that never meet and stay the same distance apart','прямые в одной плоскости, которые никогда не встречаются и идут на одном расстоянии'],
+ ['perpendicular lines','перпендикулярные прямые','lines that meet at a right angle (90°)','прямые, которые пересекаются под прямым углом (90°)']];
+const QR=[['square','квадрат','4 equal sides and 4 right angles','4 равные стороны и 4 прямых угла'],
+ ['rectangle','прямоугольник','4 right angles; opposite sides are equal, but not all four sides','4 прямых угла; противоположные стороны равны, но не все четыре'],
+ ['rhombus','ромб','two pairs of parallel sides, all four sides equal, angles are not 90°','две пары параллельных сторон, все четыре стороны равны, углы не 90°'],
+ ['parallelogram','параллелограмм','two pairs of parallel sides, opposite sides equal, angles not 90°, not all sides equal','две пары параллельных сторон, противоположные стороны равны, углы не 90°, не все стороны равны'],
+ ['trapezium','трапеция','exactly ONE pair of parallel sides','ровно ОДНА пара параллельных сторон'],
+ ['kite','дельтоид (kite, «воздушный змей»)','two pairs of ADJACENT (next to each other) equal sides and no parallel sides','две пары равных СОСЕДНИХ сторон, параллельных сторон нет']];
+const G9={
+ terms(){const opts=SH(TERMS.slice()).slice(0,4),k=RN(0,3),t=opts[k];
+  if(Math.random()<.6)return mkQ({t:'geom',type:'choice',a:k,q:{en:`Which word matches: “${t[2]}”?`,ru:`Какое слово подходит: «${t[3]}»?`},c:opts.map(o=>({en:o[0],ru:o[1]})),
+   exObj:XS(B('Ray = ONE endpoint. Line segment = TWO endpoints. Line = no endpoints.','Луч — ОДИН конец. Отрезок — ДВА конца. Прямая — без концов.'),opts.map(o=>B(`${o[0]}: ${o[2]}`,`${o[1]}: ${o[3]}`)),B('In the worksheet “line segment” first got B (that is a ray) — then it was corrected to E.','В листе «line segment» сначала получил B (это луч), потом исправлено на E.'))});
+  return mkQ({t:'geom',type:'choice',a:k,q:{en:`What is a ${t[0]}?`,ru:`Что такое ${t[0]} (${t[1]})?`},c:opts.map(o=>({en:o[2],ru:o[3]})),
+   exObj:XS(B('Ray = ONE endpoint. Line segment = TWO endpoints. Line = no endpoints.','Луч — ОДИН конец. Отрезок — ДВА конца. Прямая — без концов.'),opts.map(o=>B(`${o[0]}: ${o[2]}`,`${o[1]}: ${o[3]}`)))})},
+ aclass(){const k=RN(0,5),v=[RN(5,85),90,RN(95,175),180,RN(185,355),360][k];
+  return mkQ({t:'geom',type:'choice',a:k,expr:`${v}°`,q:{en:'Classify the angle.',ru:'Какой это угол?'},c:ANG.map(x=>({en:x[0],ru:x[1]})),exObj:ANG_EX})},
+ name3(){const L=SH(PK([['A','B','C'],['P','Q','R'],['X','Y','Z'],['D','E','F'],['K','L','M']]).slice()),[p1,v,p2]=L,deg=RN(25,150);
+  const ok=Math.random()<.5?`∠${p1}${v}${p2}`:`∠${p2}${v}${p1}`,opts=SH([ok,`∠${v}${p1}${p2}`,`∠${p1}${p2}${v}`,`∠${v}${p2}${p1}`]);
+  return mkQ({t:'geom',type:'choice',a:opts.indexOf(ok),expr:angSvg(deg,L),q:{en:'Name this angle with three letters.',ru:'Назови этот угол тремя буквами.'},c:opts,
+   exObj:XS(B('Three-point notation: the VERTEX letter always goes in the MIDDLE. Either arm can come first.','Запись тремя буквами: буква ВЕРШИНЫ всегда в СЕРЕДИНЕ. Любая сторона может идти первой.'),
+    [B(`The vertex is ${v} → ∠${p1}${v}${p2} or ∠${p2}${v}${p1}`,`Вершина — ${v} → ∠${p1}${v}${p2} или ∠${p2}${v}${p1}`)],
+    B('The name is letters, not the type: “obtuse” is the TYPE of the angle, not its name.','Имя угла — это буквы, а не вид: «obtuse» — это ВИД угла, а не имя.'))})},
+ measure(){const deg=PK([RN(4,16),RN(20,34)])*5;const set=new Set([deg,180-deg]);for(const d of SH([25,-25,40,-40,15,-15]))if(set.size<4){const x=deg+d;if(x>=10&&x<=170&&Math.abs(x-90)>=5)set.add(x)}
+  const opts=SH([...set]).map(x=>x+'°');
+  return mkQ({t:'geom',type:'choice',a:opts.indexOf(deg+'°'),expr:angSvg(deg,SH(['A','B','C'])),q:{en:'About how big is this angle?',ru:'Примерно сколько градусов в этом угле?'},c:opts,
+   exObj:XS(B(`First decide by eye: ${deg<90?'smaller than a page corner → acute → less than 90°':'wider than a page corner → obtuse → more than 90°'}.`,`Сначала на глаз: ${deg<90?'уже, чем уголок листа → острый → меньше 90°':'шире, чем уголок листа → тупой → больше 90°'}.`),
+    [B(`So it is ${deg}°, not ${180-deg}° — a protractor shows both numbers, use the scale that starts at 0 on one arm.`,`Значит ${deg}°, а не ${180-deg}° — на транспортире два ряда чисел, бери тот, что начинается с 0 на одной стороне угла.`)],
+    B('Protractor: centre on the vertex, zero line along one arm, read where the other arm crosses.','Транспортир: центр — на вершину, нулевую линию — вдоль одной стороны, читай, где проходит другая сторона.'))})},
+ rightang(){const a=RN(10,80);return mkQ({t:'geom',type:'num',unit:'°',a:90-a,q:{en:`Two angles together make a right angle (90°). One is ${a}°, the other is x°. Find x.`,ru:`Два угла вместе дают прямой угол (90°). Один — ${a}°, второй — x°. Найди x.`},
+   exObj:XS(B('Angles that make a right angle add up to 90°.','Углы, из которых состоит прямой угол, в сумме дают 90°.'),[B(`90 − ${a} = ${90-a}°`,`90 − ${a} = ${90-a}°`)],B(`Check: ${a} + ${90-a} = 90 ✓`,`Проверка: ${a} + ${90-a} = 90 ✓`))})},
+ line(){return G1.line()},
+ point(){return G1.point()},
+ vopp(){let a;do{a=RN(25,155)}while(Math.abs(a-90)<8);const q=RN(0,1),ans=q?180-a:a;
+  return mkQ({t:'geom',type:'num',unit:'°',a:ans,expr:crossSvg(a,q),q:{en:'Two straight lines cross. Find the angle marked ?',ru:'Две прямые пересекаются. Найди угол со знаком ?'},
+   exObj:XS(B('Vertically opposite angles (across the crossing) are EQUAL. Angles next to each other on a line add up to 180°.','Вертикальные углы (напротив друг друга) РАВНЫ. Соседние углы на прямой в сумме дают 180°.'),
+    [q?B(`? is next to ${a}° on a straight line → 180 − ${a} = ${ans}°`,`? — сосед ${a}° на прямой → 180 − ${a} = ${ans}°`):B(`? is opposite ${a}° → it is also ${a}°`,`? напротив ${a}° → тоже ${a}°`)],
+    B(`All four angles: ${a}°, ${180-a}°, ${a}°, ${180-a}° (they add up to 360°).`,`Все четыре угла: ${a}°, ${180-a}°, ${a}°, ${180-a}° (в сумме 360°).`))})},
+ diagA(){const a=RN(25,65),b=90-a,[rx,ry]=pol(180-a,26),[sx,sy]=pol(90-a,26);
+  const body=ray(0,150)+ray(180,150)+ray(180-a)+ray(90-a)+`<polyline points="${(rx*.55).toFixed(1)},${(ry*.55).toFixed(1)} ${((rx+sx)*.55).toFixed(1)},${((ry+sy)*.55).toFixed(1)} ${(sx*.55).toFixed(1)},${(sy*.55).toFixed(1)}" fill="none" stroke="var(--ink)" stroke-width="1.5"/>`
+   +tx(180-a/2,50,a+'°')+tx(b/2,58,'b','#d62828',19)+tx(180,138,'P')+tx(0,138,'Q')+tx(180-a,130,'R')+tx(90-a,130,'S');
+  return mkQ({t:'geom',type:'num',unit:'°',a:b,expr:sv('-160 -140 320 160',300,body),q:{en:'PQ is a straight line and the angle between R and S is a right angle. Find b.',ru:'PQ — прямая, угол между R и S — прямой. Найди b.'},
+   exObj:XS(B('All the angles on the straight line PQ add up to 180°. The little square means 90°.','Все углы на прямой PQ в сумме дают 180°. Маленький квадратик — это 90°.'),
+    [B(`${a} + 90 + b = 180`,`${a} + 90 + b = 180`),B(`b = 180 − ${a} − 90 = ${b}°`,`b = 180 − ${a} − 90 = ${b}°`)],
+    B('In the worksheet the first answer was 128° (= 180 − 52): the right angle was forgotten. Right: 52 + 90 + b = 180 → b = 38°.','В листе сначала было 128° (= 180 − 52): забыт прямой угол. Верно: 52 + 90 + b = 180 → b = 38°.'))})},
+ diagB(){const g=RN(100,130),e=RN(25,45),a=180-g,c=g-e,q=RN(0,1);
+  const body=ray(0,130)+ray(180,130)+ray(180-a,125)+ray(-a,125)+ray(180-a-e,125)+tx(270-a/2,48,g+'°')+tx(180-a-e/2,62,e+'°',undefined,13)+tx(180-a/2,50,'a',q?'var(--ink)':'#d62828',q?15:19)+tx((180-a-e)/2,50,'c',q?'#d62828':'var(--ink)',q?19:15)
+   +tx(180,145,'A')+tx(0,145,'B')+tx(180-a,140,'C')+tx(-a,140,'D')+tx(180-a-e,140,'E')+tx(-60,16,'M',undefined,13);
+  const ex=q?XS(B('Use the straight line AB: angles above it add up to 180°. First find a.','Используй прямую AB: углы над ней в сумме дают 180°. Сначала найди a.'),
+     [B(`a = 180 − ${g} = ${a}° (a and ${g}° are on the straight line CD)`,`a = 180 − ${g} = ${a}° (a и ${g}° лежат на прямой CD)`),B(`a + ${e} + c = 180 → c = 180 − ${a} − ${e} = ${c}°`,`a + ${e} + c = 180 → c = 180 − ${a} − ${e} = ${c}°`)],B('Worksheet: a = 68°, c = 180 − 68 − 38 = 74°.','В листе: a = 68°, c = 180 − 68 − 38 = 74°.'))
+   :XS(B('Angles on a straight line add up to 180°.','Углы на прямой в сумме дают 180°.'),[B(`a and ${g}° are next to each other on the line CD → a = 180 − ${g} = ${a}°`,`a и ${g}° — соседи на прямой CD → a = 180 − ${g} = ${a}°`)],B('In the worksheet a = 142° was written first (that is 180 − 38 — the wrong pair of angles). Right: 180 − 112 = 68°.','В листе сначала было a = 142° (это 180 − 38 — не та пара углов). Верно: 180 − 112 = 68°.'));
+  return mkQ({t:'geom',type:'num',unit:'°',a:q?c:a,expr:sv('-160 -150 320 290',300,body),q:{en:`AB and CD are straight lines crossing at M. Find ${q?'c':'a'}.`,ru:`AB и CD — прямые, пересекаются в точке M. Найди ${q?'c':'a'}.`},exObj:ex})},
+ trisides(){return G5.tri()},
+ quad(){const opts=SH(QR.slice()).slice(0,4),k=RN(0,3),x=opts[k];
+  return mkQ({t:'geom',type:'choice',a:k,q:{en:`I have ${x[2]}. Who am I?`,ru:`У меня ${x[3]}. Кто я?`},c:opts.map(o=>({en:o[0],ru:o[1]})),
+   exObj:XS(B('Count pairs of parallel sides first: 2 pairs → parallelogram family (square, rectangle, rhombus, parallelogram); 1 pair → trapezium; 0 pairs → kite.','Сначала посчитай пары параллельных сторон: 2 пары → семья параллелограмма (квадрат, прямоугольник, ромб, параллелограмм); 1 пара → трапеция; 0 пар → дельтоид (kite).'),
+    QR.map(o=>B(`${o[0]}: ${o[2]}`,`${o[1]}: ${o[3]}`)),B('A kite has 4 sides — it is a quadrilateral, not a pentagon (pentagon = 5 sides).','У kite 4 стороны — это четырёхугольник, а не пятиугольник (pentagon = 5 сторон).'))})},
+ psides(){return G5.psides()},
+ regular(){return G5.regular()}
+};
+
+/* Term 1 test revision (Grade 6, 60 marks): chapters 1, 2, 4, 6, 7, 13 */
+const W1=['','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'],W10=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+const w3=n=>{const h=Math.floor(n/100),r=n%100,t=r<20?W1[r]:W10[Math.floor(r/10)]+(r%10?'-'+W1[r%10]:'');return [h?W1[h]+' hundred':'',t].filter(Boolean).join(' ')};
+const numWords=n=>{const m=Math.floor(n/1e6),th=Math.floor(n/1e3)%1000,u=n%1000;return [m?w3(m)+' million':'',th?w3(th)+' thousand':'',u?w3(u):''].filter(Boolean).join(', ')};
+const G10={
+ wplace(){return GX.digit()},
+ expanded(){const a=RN(1,9),b=RN(1,9),c=RN(1,9),z=RN(0,1),n=z?a*1000+b*100+c:a*1000+b*10+c,J=l=>l.join(' + ');
+  const ok=z?J([a*1000,b*100,c]):J([a*1000,b*10,c]),opts=SH([ok,...(z?[J([a*100,b*10,c]),J([a*1000,b*10,c]),J([a*1000,b*100,c*10])]:[J([a*100,b*10,c]),J([a*1000,b*100,c]),J([a*1000,b*10,c*10])])]);
+  return mkQ({t:'place',type:'choice',a:opts.indexOf(ok),expr:String(n),q:{en:'Which is the expanded form?',ru:'Какая запись — разложение по разрядам?'},c:opts,
+   exObj:XS(B('Write each digit × its place value. A 0 digit gives nothing, but it still keeps its place!','Каждая цифра × её разряд. Ноль ничего не даёт, но место занимает!'),
+    [B(`${n}: ${String(n).split('').map((d,i)=>`${d} × ${10**(3-i)}`).join(' + ')} = ${ok}`,`${n}: ${String(n).split('').map((d,i)=>`${d} × ${10**(3-i)}`).join(' + ')} = ${ok}`)],
+    B('In the revision: 8405 = 8000 + 400 + 5, not 800 + 40 + 5 (that is only 845).','В повторении: 8405 = 8000 + 400 + 5, а не 800 + 40 + 5 (это всего 845).'))})},
+ wcmp(){let x,y;do{const d=String(RN(100000,999999)).split(''),i=RN(2,4);if(d[i]===d[i+1])continue;x=+d.join('');[d[i],d[i+1]]=[d[i+1],d[i]];y=+d.join('')}while(!x||x===y);
+  if(x>y)[x,y]=[y,x];const X=fmt(x),Y=fmt(y),ok=`${X} < ${Y}`,opts=SH([ok,`${X} > ${Y}`,`${X} = ${Y}`,`${Y} < ${X}`]);
+  let i=0;while(String(x)[i]===String(y)[i])i++;
+  return mkQ({t:'place',type:'choice',a:opts.indexOf(ok),q:{en:'Which statement is true?',ru:'Какое утверждение верное?'},c:opts,
+   exObj:XS(B('Compare digit by digit from the LEFT. The first place where they differ decides.','Сравнивай цифры СЛЕВА направо. Решает первое место, где они разные.'),
+    [B(`${X} and ${Y}: the same until the ${['hundred thousands','ten thousands','thousands','hundreds','tens','ones'][i]} — ${String(x)[i]} < ${String(y)[i]}`,`${X} и ${Y}: одинаковы до разряда ${['сотен тысяч','десятков тысяч','тысяч','сотен','десятков','единиц'][i]} — ${String(x)[i]} < ${String(y)[i]}`)],
+    B('The open side of < faces the BIGGER number. In the revision 408,590 > 408,950 was chosen — but 5 hundreds < 9 hundreds.','Раскрытая сторона < смотрит на БОЛЬШЕЕ число. В повторении выбрано 408,590 > 408,950 — но 5 сотен < 9 сотен.'))})},
+ words(){const m=RN(1,9),th=RN(1,9)*10+RN(1,9),u=RN(1,9)*100,n=m*1e6+th*1000+u;
+  const ok=fmt(n),opts=SH([ok,fmt(m*1e6+th*10000+u),fmt(m*1e5+th*100+u/10),fmt(m*1e5+th*1000+u)]);
+  return mkQ({t:'place',type:'choice',a:opts.indexOf(ok),q:{en:`Write in numerals: “${numWords(n)}”.`,ru:`Запиши цифрами: «${numWords(n)}».`},c:opts,
+   exObj:XS(B('Make 3 groups: millions | thousands | ones. Every group except the first has EXACTLY 3 digits — fill gaps with 0.','Сделай 3 группы: миллионы | тысячи | единицы. В каждой группе, кроме первой, РОВНО 3 цифры — пустые места заполни нулями.'),
+    [B(`millions: ${m} | thousands: ${String(th).padStart(3,'0')} | ones: ${String(u).padStart(3,'0')}`,`миллионы: ${m} | тысячи: ${String(th).padStart(3,'0')} | единицы: ${String(u).padStart(3,'0')}`),B(`→ ${ok}`,`→ ${ok}`)])})},
+ roundT(){const to=PK([100,1000]);let n;do{n=RN(10000,99999)}while(n%to===to/2||n%to===0);const r=Math.round(n/to)*to,other=r>n?r-to:r+to,big=Math.round(n/(to*10))*to*10,small=Math.round(n/(to/10))*(to/10);
+  const set=new Set([r,other,big,small]);while(set.size<4)set.add(r+to*RN(2,4));const opts=SH([...set].slice(0,4)).map(fmt);
+  const s=String(n),cut=s.length-String(to).length+1,nx=+s[cut];
+  return mkQ({t:'place',type:'choice',a:opts.indexOf(fmt(r)),expr:fmt(n),q:{en:`Round to the nearest ${to===100?'hundred':'thousand'}.`,ru:`Округли до ${to===100?'сотен':'тысяч'}.`},c:opts,
+   exObj:XS(B('Find the place, look at the NEXT digit to the right: 0–4 → keep, 5–9 → round up. Everything after becomes 0.','Найди разряд и посмотри на СЛЕДУЮЩУЮ цифру справа: 0–4 → оставляем, 5–9 → вверх. Всё после — нули.'),
+    [B(`${s.slice(0,cut)} | ${s.slice(cut)} → next digit ${nx} → ${fmt(r)}`,`${s.slice(0,cut)} | ${s.slice(cut)} → следующая цифра ${nx} → ${fmt(r)}`)],
+    B('In the revision 46,782 → 50,000 was chosen: that is the nearest TEN thousand. Nearest thousand: 47,000.','В повторении выбрано 46,782 → 50,000: это до десятков тысяч. До тысяч: 47,000.'))})},
+ couldRound(){const H=RN(12,98)*100,ok=RN(H-50,H+49),opts=SH([ok,H-51-RN(0,30),H+50,H+51+RN(0,40)]).map(fmt);
+  return mkQ({t:'place',type:'choice',a:opts.indexOf(fmt(ok)),q:{en:`A number rounded to the nearest hundred gives ${fmt(H)}. Which could be the original number?`,ru:`Число, округлённое до сотен, даёт ${fmt(H)}. Каким могло быть исходное число?`},c:opts,
+   exObj:XS(B('Numbers from 50 below to 49 above round to the same hundred.','До одной и той же сотни округляются числа от «на 50 меньше» до «на 49 больше».'),
+    [B(`${fmt(H)} comes from ${fmt(H-50)} … ${fmt(H+49)}`,`${fmt(H)} получается из ${fmt(H-50)} … ${fmt(H+49)}`),B(`${fmt(H+50)} rounds UP to ${fmt(H+100)} (5 → up)`,`${fmt(H+50)} округляется ВВЕРХ до ${fmt(H+100)} (5 → вверх)`)],
+    B('In the revision 5,750 was chosen too — but it rounds to 5,800.','В повторении выбрано ещё и 5,750 — но оно округляется до 5,800.'))})},
+ bigunits(){const S=[['millions','миллионов','billion','миллиарде',2],['thousands','тысяч','million','миллионе',2],['thousands','тысяч','billion','миллиарде',3],['hundreds','сотен','thousand','тысяче',0],['tens','десятков','thousand','тысяче',1]],x=PK(S),c=['10','100','1,000','1,000,000'];
+  return mkQ({t:'place',type:'choice',a:x[4],q:{en:`How many ${x[0]} are in 1 ${x[2]}?`,ru:`Сколько ${x[1]} в 1 ${x[3]}?`},c,
+   exObj:XS(B('1 thousand = 1,000 · 1 million = 1,000,000 (6 zeros) · 1 billion = 1,000,000,000 (9 zeros).','1 тысяча = 1,000 · 1 миллион = 1,000,000 (6 нулей) · 1 миллиард (billion) = 1,000,000,000 (9 нулей).'),
+    [B('Each step thousand → million → billion is × 1,000.','Каждый шаг тысяча → миллион → миллиард — это × 1,000.'),B(`Answer: ${c[x[4]]}`,`Ответ: ${c[x[4]]}`)],
+    B('In the revision “100 millions in a billion” was chosen. Right: 1,000.','В повторении выбрано «100 миллионов в миллиарде». Верно: 1,000.'))})},
+ expo(){let a,b;do{a=RN(2,6);b=RN(2,5)}while(a===b||a**b>2000);
+  if(Math.random()<.55)return mkQ({t:'bodmas',type:'num',a:a**b,expr:`${a}<sup>${b}</sup>`,
+   exObj:XS(B('The small number says how many times to multiply the big number BY ITSELF.','Маленькое число — сколько раз умножить большое число САМО НА СЕБЯ.'),[B(`${Array(b).fill(a).join(' × ')} = ${a**b}`,`${Array(b).fill(a).join(' × ')} = ${a**b}`)],B(`Not ${a} × ${b} = ${a*b}!`,`Не ${a} × ${b} = ${a*b}!`))});
+  const ok=`${a}<sup>${b}</sup>`,opts=SH([ok,`${b}<sup>${a}</sup>`,`${a} × ${b}`,String(a*b)]);
+  return mkQ({t:'bodmas',type:'choice',a:opts.indexOf(ok),expr:Array(b).fill(a).join(' × '),q:{en:'Write in exponent notation.',ru:'Запиши в виде степени.'},c:opts,
+   exObj:XS(B('Base = the number being multiplied; exponent (small, up) = how many times it appears.','Основание — число, которое умножаем; показатель (маленький, сверху) — сколько раз оно встречается.'),[B(`${a} appears ${b} times → ${a}<sup>${b}</sup>`,`${a} встречается ${b} раз → ${a}<sup>${b}</sup>`)])})},
+ qrem(){const b=RN(3,9),q=RN(4,12),r=RN(1,b-1),a=b*q+r,L=(x,y)=>({en:`quotient ${x}, remainder ${y}`,ru:`частное ${x}, остаток ${y}`});
+  const opts=SH([[q,r],[q-1,r+b],[q,r===b-1?r-1:r+1],[q+1,r]]),k=opts.findIndex(o=>o[0]===q&&o[1]===r);
+  return mkQ({t:'ops',type:'choice',a:k,expr:`${a} ÷ ${b}`,q:{en:'Quotient and remainder?',ru:'Частное и остаток?'},c:opts.map(o=>L(...o)),
+   exObj:XS(B('Find the biggest multiple of the divisor that fits. The remainder must be SMALLER than the divisor.','Найди наибольшее кратное делителя, которое помещается. Остаток должен быть МЕНЬШЕ делителя.'),
+    [B(`${b} × ${q} = ${b*q}`,`${b} × ${q} = ${b*q}`),B(`${a} − ${b*q} = ${r} → ${q} r ${r}`,`${a} − ${b*q} = ${r} → ${q} ост. ${r}`)],B(`Check: ${b} × ${q} + ${r} = ${a} ✓`,`Проверка: ${b} × ${q} + ${r} = ${a} ✓`))})},
+ bigdiv(){const q=RN(2,9)*PK([10,100]),d=RN(2,9)*100,a=q*d;
+  return mkQ({t:'ops',type:'num',a:q,expr:`${fmt(a)} ÷ ${d}`,
+   exObj:XS(B('Cross out the same number of zeros at the end of BOTH numbers, then divide.','Зачеркни одинаковое число нулей в конце ОБОИХ чисел, потом дели.'),
+    [B(`${fmt(a)} ÷ ${d} = ${a/100} ÷ ${d/100}`,`${fmt(a)} ÷ ${d} = ${a/100} ÷ ${d/100}`),B(`= ${q}`,`= ${q}`)],B(`Check: ${q} × ${d} = ${fmt(a)} ✓`,`Проверка: ${q} × ${d} = ${fmt(a)} ✓`))})},
+ ops(){return Math.random()<.5?G0.ops():GX.ops2()},
+ primeQ(){const p=PK([23,29,31,37,41,43,47,53,59,61,67,71,73]),opts=SH([1,PK([9,25,49]),PK([21,27,33,39,51,57,87,91]),p]);
+  return mkQ({t:'factors',type:'choice',a:opts.indexOf(p),q:{en:'Which number is prime?',ru:'Какое число простое?'},c:opts.map(String),
+   exObj:XS(B('A prime number has EXACTLY 2 factors: 1 and itself. 1 has only ONE factor, so 1 is NOT prime (and not composite).','У простого числа РОВНО 2 делителя: 1 и само число. У 1 всего ОДИН делитель, поэтому 1 НЕ простое (и не составное).'),
+    opts.filter(x=>x!==p).map(x=>x===1?B('1 → only 1 factor → not prime','1 → всего 1 делитель → не простое'):B(`${x} = ${pf(x).join(' × ')} → not prime`,`${x} = ${pf(x).join(' × ')} → не простое`)),
+    B('In the revision 1 was chosen as prime. Remember: the smallest prime is 2.','В повторении выбрано 1 как простое. Запомни: самое маленькое простое — 2.'))})},
+ divis(){return G1.divis()},
+ nfac(){return GX.nfac()},
+ improper(){const imp=(()=>{const d=RN(2,9);return [RN(d+1,3*d),d]})(),pr=[];while(pr.length<3){const d=RN(3,9),n=RN(1,d-1);if(!pr.some(x=>x[0]===n&&x[1]===d))pr.push([n,d])}
+  const ok=`${imp[0]}/${imp[1]}`,opts=SH([ok,...pr.map(x=>`${x[0]}/${x[1]}`)]);
+  return mkQ({t:'frac',type:'choice',a:opts.indexOf(ok),q:{en:'Which fraction is improper?',ru:'Какая дробь неправильная?'},c:opts,
+   exObj:XS(B('Improper: numerator (top) ≥ denominator (bottom) → worth 1 or more. Proper: top < bottom.','Неправильная: числитель (верх) ≥ знаменателя (низ) → это 1 или больше. Правильная: верх < низа.'),
+    [B(`${ok}: ${imp[0]} ≥ ${imp[1]} → improper`,`${ok}: ${imp[0]} ≥ ${imp[1]} → неправильная`)],B('In the revision 7/8 was circled too — 7 < 8, so 7/8 is proper.','В повторении обведено ещё и 7/8 — но 7 < 8, значит 7/8 правильная.'))})},
+ imp2mix(){return G2.imp2mix()},
+ mixed(){return G2.mixed()},
+ fof(){return G2.of()},
+ negcon(){const k=RN(0,3);
+  if(k===0){const a=RN(4,12),b=RN(1,a-1),X=`−${a}`,Y=`−${b}`,ok=`${X} < ${Y}`,opts=SH([ok,`${X} > ${Y}`,`${X} = ${Y}`,`${Y} < ${X}`]);
+   return mkQ({t:'intneg',type:'choice',a:opts.indexOf(ok),q:{en:'Which statement is true?',ru:'Какое утверждение верное?'},c:opts,
+    exObj:XS(B('On the number line, further LEFT = smaller. −'+a+' is further left than −'+b+'.','На числовой прямой ЛЕВЕЕ = меньше. −'+a+' левее, чем −'+b+'.'),[B(`−${a} °C is colder than −${b} °C → ${ok}`,`−${a} °C холоднее, чем −${b} °C → ${ok}`)])})}
+  if(k===1){const opts=[{en:'to the left of zero',ru:'слева от нуля'},{en:'to the right of zero',ru:'справа от нуля'},{en:'above zero',ru:'выше нуля'},{en:'at zero',ru:'в нуле'}],o=SH(opts.slice());
+   return mkQ({t:'intneg',type:'choice',a:o.indexOf(opts[0]),q:{en:'On a horizontal number line, where are negative numbers?',ru:'Где на горизонтальной числовой прямой отрицательные числа?'},c:o,
+    exObj:XS(B('Negative numbers are to the LEFT of 0, positive to the right.','Отрицательные — СЛЕВА от 0, положительные — справа.'),[B('… −3 −2 −1 0 1 2 3 …','… −3 −2 −1 0 1 2 3 …')])})}
+  if(k===2){const d=RN(2,9)*10,S=PK([[`A submarine is ${d} metres below sea level.`,`Подводная лодка на ${d} м ниже уровня моря.`,-d],[`The temperature is ${d/10} degrees below zero.`,`Температура — ${d/10} градусов ниже нуля.`,-d/10],[`A diver is ${d/10} m below the surface.`,`Ныряльщик на ${d/10} м под водой.`,-d/10]]),v=S[2],opts=SH([v,-v,0,v/10]).map(x=>x<0?'−'+(-x):(x>0?'+'+x:'0'));
+   return mkQ({t:'intneg',type:'choice',a:opts.indexOf('−'+(-v)),q:{en:`${S[0]} Which signed number shows this?`,ru:`${S[1]} Какое число со знаком это показывает?`},c:opts,
+    exObj:XS(B('Below zero / below sea level / owing money → negative (−). Above → positive (+).','Ниже нуля / ниже уровня моря / долг → минус (−). Выше → плюс (+).'),[B(`→ −${-v}`,`→ −${-v}`)])})}
+  const n=RN(2,20),neg=Math.random()<.5,opts=SH([n,-n,0,1/n]).map(x=>x===1/n?(neg?'−':'')+'1/'+n:x<0?'−'+(-x):(x>0?'+'+x:'0')),ans=neg?'+'+n:'−'+n;
+  return mkQ({t:'intneg',type:'choice',a:opts.indexOf(ans),q:{en:`What is the opposite of ${neg?'−':''}${n}?`,ru:`Какое число противоположно ${neg?'−':''}${n}?`},c:opts,
+   exObj:XS(B('The opposite number is the same distance from 0 on the OTHER side: change the sign.','Противоположное число — на том же расстоянии от 0, но с ДРУГОЙ стороны: меняем знак.'),[B(`${neg?'−':''}${n} → ${ans}`,`${neg?'−':''}${n} → ${ans}`)])})},
+ negop(){return PK([G0.iadd,G0.isub,G0.imul,G0.idiv])()},
+ dec(){return PK([G8.dcmp,G8.dround,G7.f2d,G7.d2f,G3.shift,G8.dmulw])()}
+};
 const WEEKS=[
  {en:'Warm-up: speed',ru:'Разминка на скорость',g:G0},
  {en:'Week 1: angles, shapes, HCF',ru:'Неделя 1: углы, фигуры, НОД',g:G1},
@@ -2646,7 +2893,10 @@ const WEEKS=[
  {en:'Week 4: percentages & ratio',ru:'Неделя 4: проценты и пропорции',g:G4},
  {en:'Week 5: polygons & quadrilaterals',ru:'Неделя 5: многоугольники и четырёхугольники',g:G5},
  {en:'Week 6: 3D shapes & nets',ru:'Неделя 6: объёмные фигуры и развёртки',g:G6},
- {en:'Week 7: decimals ⇄ fractions, + and −',ru:'Неделя 7: десятичные ⇄ обыкновенные, + и −',g:G7}
+ {en:'Week 7: decimals ⇄ fractions, + and −',ru:'Неделя 7: десятичные ⇄ обыкновенные, + и −',g:G7},
+ {en:'Week 8: decimals — place value, rounding, × ÷',ru:'Неделя 8: десятичные — разряды, округление, × и ÷',g:G8},
+ {en:'Week 9: lines, angles & shapes',ru:'Неделя 9: прямые, углы и фигуры',g:G9},
+ {en:'Term 1 test revision',ru:'Повторение к тесту за 1-й триместр',g:G10}
 ];
 const PLEN=10;
 let pq=[],pi=0,pw=0,pRight=0,pStart=0;
@@ -2816,6 +3066,68 @@ const TH={
     viz:()=>netSvg('cube')+netSvg('cyl'),
     text:[P('Cube: 6 squares — never more than 4 in a row and no 2 × 2 block. Cylinder: 1 rectangle + 2 circles. Cone: part of a circle + 1 circle. Square-based pyramid: 1 square + 4 triangles.','Куб: 6 квадратов — не больше 4 в ряд и без блока 2 × 2. Цилиндр: прямоугольник + 2 круга. Конус: часть круга + круг. Четырёхугольная пирамида: квадрат + 4 треугольника.')]}],
   tries:[['Faces of a triangular prism? · граней у треугольной призмы?','5'],['Edges of a cube? · рёбер у куба?','12'],['Net: 2 circles + rectangle · развёртка: 2 круга + прямоугольник','cylinder'],['Vertices of a square-based pyramid? · вершин у четырёхугольной пирамиды?','5']]},
+ rev1:{title:P('Term 1 test revision: what to know','Повторение к тесту за 1-й триместр: что нужно знать'),pw:10,
+  lead:P('Grade 6 Term 1 revision (60 marks): chapters 1, 2, 4, 6, 7 and 13. Here are the rules — especially for the questions that went wrong on the revision sheet.','Повторение Grade 6 за 1-й триместр (60 баллов): главы 1, 2, 4, 6, 7 и 13. Здесь правила — особенно для вопросов, где в листе были ошибки.'),
+  blocks:[
+   {h:P('Whole numbers (chapter 1)','Целые числа (глава 1)'),table:{head:['millions','hundred thousands','ten thousands','thousands','hundreds','tens','ones'],rows:[['7','4','5','2','8','9','1']]},
+    steps:[P('7,452,891: the 4 is in the hundred thousands place.','7,452,891: цифра 4 — в разряде сотен тысяч.'),P('Expanded form of 8405 = 8 × 1000 + 4 × 100 + 0 × 10 + 5 × 1 = <b>8000 + 400 + 5</b>','Разложение 8405 = 8 × 1000 + 4 × 100 + 0 × 10 + 5 × 1 = <b>8000 + 400 + 5</b>'),
+     P('408,590 vs 408,950: same until the hundreds, 5 < 9 → <b>408,590 < 408,950</b>','408,590 и 408,950: одинаковы до сотен, 5 < 9 → <b>408,590 < 408,950</b>'),P('1 billion = 1,000,000,000 = <b>1,000 millions</b>','1 миллиард (billion) = 1,000,000,000 = <b>1,000 миллионов</b>')],
+    warn:P('Revision sheet: 8405 → “800 + 40 + 5” (that is 845) · 408,590 > 408,950 ✗ · 100 millions in a billion ✗ (1,000).','В листе: 8405 → «800 + 40 + 5» (это 845) · 408,590 > 408,950 ✗ · 100 миллионов в миллиарде ✗ (1,000).')},
+   {h:P('Rounding whole numbers','Округление целых'),idea:P('Find the place, look at the NEXT digit: 0–4 keep, 5–9 round up; everything after becomes 0.','Найди разряд, посмотри на СЛЕДУЮЩУЮ цифру: 0–4 — оставляем, 5–9 — вверх; всё после — нули.'),
+    steps:[P('46,782 to the nearest thousand: 46 | 782 → 7 ≥ 5 → <b>47,000</b> (50,000 is the nearest TEN thousand)','46,782 до тысяч: 46 | 782 → 7 ≥ 5 → <b>47,000</b> (50,000 — это до десятков тысяч)'),P('8,349 to the nearest hundred: 83 | 49 → 4 < 5 → <b>8,300</b>','8,349 до сотен: 83 | 49 → 4 < 5 → <b>8,300</b>'),P('Which numbers round to 5,700? From <b>5,650 to 5,749</b>. 5,750 already goes to 5,800.','Какие числа округляются до 5,700? От <b>5,650 до 5,749</b>. 5,750 уже даёт 5,800.')]},
+   {h:P('Operations (chapter 2)','Действия (глава 2)'),table:{head:['','',''],rows:[['5³','5 × 5 × 5','125'],['4 × 4 × 4 × 4 × 4','4⁵','1024'],['57 ÷ 8','8 × 7 = 56','7 r 1'],['18 − 6 ÷ 2 + 5','÷ first: 18 − 3 + 5','20'],['(4 + 6) × 3² − 10','10 × 9 − 10','80'],['64,000 ÷ 400','640 ÷ 4','160'],['25 × 16','(25 × 4) × 4','400']]},
+    tip:['BEDMAS','Brackets → Exponents → Division and Multiplication (left to right) → Addition and Subtraction (left to right).','Скобки → степени → деление и умножение (слева направо) → сложение и вычитание (слева направо).']},
+   {h:P('Number properties (chapter 4)','Свойства чисел (глава 4)'),steps:[P('Prime = exactly 2 factors. <b>1 is NOT prime</b> (only 1 factor); 29 is prime.','Простое = ровно 2 делителя. <b>1 — НЕ простое</b> (всего 1 делитель); 29 — простое.'),
+     P('Divisible by 3 → digit sum divisible by 3: 417 → 4 + 1 + 7 = 12 ✓','Делится на 3 → сумма цифр делится на 3: 417 → 4 + 1 + 7 = 12 ✓'),P('Factor pairs of 24: (1, 24), (2, 12), (3, 8), (4, 6) — start from 1!','Пары делителей 24: (1, 24), (2, 12), (3, 8), (4, 6) — начинай с 1!'),
+     P('HCF(18, 30) = 6 · 7th square number = 7² = 49 · 4³ = 64 · multiple of 8: 56','НОД(18, 30) = 6 · 7-е квадратное число = 7² = 49 · 4³ = 64 · кратное 8: 56')],
+    warn:P('Revision sheet: 1 was chosen as a prime number. The smallest prime is 2.','В листе: 1 выбрано как простое. Самое маленькое простое — 2.')},
+   {h:P('Fractions (chapter 6)','Дроби (глава 6)'),steps:[P('Improper: top ≥ bottom: 11/5 ✓, 7/8 ✗ (proper)','Неправильная: верх ≥ низа: 11/5 ✓, 7/8 ✗ (правильная)'),P('17/4 = 4 1/4 (4 × 4 = 16, 1 left) · 3 2/5 = (3 × 5 + 2)/5 = 17/5','17/4 = 4 1/4 (4 × 4 = 16, остаток 1) · 3 2/5 = (3 × 5 + 2)/5 = 17/5'),
+     P('18/24 = 3/4 (÷6) · 3/5 = 9/15 · 3/4 of 24 = 24 ÷ 4 × 3 = 18','18/24 = 3/4 (÷6) · 3/5 = 9/15 · 3/4 от 24 = 24 ÷ 4 × 3 = 18'),P('2/5 × 15 = 30/5 = 6 → if the options are “6”, “30/5” and “both” — choose <b>both</b>!','2/5 × 15 = 30/5 = 6 → если варианты «6», «30/5» и «оба» — выбирай <b>оба</b>!')]},
+   {h:P('Decimals (chapter 7)','Десятичные (глава 7)'),table:{head:['','',''],rows:[['0.65','65/100 ÷ 5','13/20'],['3/8','375/1000','0.375 (not 0.38)'],['12.45 + 7.8','12.45 + 7.80','20.25'],['15.3 − 6.74','15.30 − 6.74','8.56'],['3.54 × 100','2 places left','354'],['82.5 ÷ 10','1 place right','8.25'],['4.2 × 6','42 × 6 = 252','25.2']]}},
+   {h:P('Positive and negative numbers (chapter 13)','Положительные и отрицательные (глава 13)'),viz:()=>lineSvg(-8,5),
+    steps:[P('Negative numbers are to the LEFT of 0. Further left = smaller: −7 < −3.','Отрицательные — СЛЕВА от 0. Левее = меньше: −7 < −3.'),P('50 m below sea level = −50 · the opposite of −12 is +12','50 м ниже уровня моря = −50 · противоположное к −12 — это +12'),
+     P('−4 + 9 = 5 · 3 − 8 = −5 · 7 + (−4) = 3 · 5 − (−3) = 8','−4 + 9 = 5 · 3 − 8 = −5 · 7 + (−4) = 3 · 5 − (−3) = 8'),P('(−4) × (−6) = +24 · (−36) ÷ 9 = −4','(−4) × (−6) = +24 · (−36) ÷ 9 = −4')],
+    tip:['Sign rule · Правило знаков','Same signs → +, different signs → −. Don’t lose the minus in the answer!','Знаки одинаковые → +, разные → −. Не теряй минус в ответе!']}],
+  tries:[['46,782 → nearest thousand · до тысяч','47,000'],['Is 1 prime? · 1 — простое?','no · нет'],['3/8 = ?','0.375'],['5 − (−3)','8']]},
+ decws:{title:P('Decimals: place value, comparing, rounding, × and ÷','Десятичные: разряды, сравнение, округление, × и ÷'),pw:8,
+  lead:P('Worksheet 2 (Decimals). The point separates whole numbers from parts. Every column to the right is 10 times smaller.','Worksheet 2 (Decimals). Точка отделяет целые от долей. Каждый столбик правее в 10 раз меньше.'),
+  blocks:[
+   {h:P('Place value','Разряды'),table:{head:['tens<br>десятки','ones<br>единицы','.','tenths<br>десятые','hundredths<br>сотые','thousandths<br>тысячные'],rows:[['4','2','.','0','7',''],['1','2','.','8','4',''],['','0','.','4','1','7']]},
+    text:[P('42.07 = 4 tens, 2 ones, 0 tenths, 7 hundredths. In 12.84 the 8 is <b>8 tenths = 0.8</b>. In 0.417 the 7 is 7 thousandths = 0.007.','42.07 = 4 десятка, 2 единицы, 0 десятых, 7 сотых. В 12.84 восьмёрка — это <b>8 десятых = 0.8</b>. В 0.417 семёрка — 7 тысячных = 0.007.')],
+    warn:P('Worksheet: 12.84 → “hundredth” ✗ (tenths) · 4 tens, 2 ones, 7 hundredths = 2.47 ✗ (42.07).','В листе: 12.84 → «hundredth» ✗ (десятые) · 4 десятка, 2 единицы, 7 сотых = 2.47 ✗ (42.07).')},
+   {h:P('Comparing and ordering','Сравнение и порядок'),idea:P('Add zeros at the end so both numbers have the same number of decimal places, then compare like whole numbers.','Допиши нули в конце, чтобы знаков после точки было поровну, и сравнивай как целые.'),
+    steps:[P('0.45 ? 0.405 → 0.450 ? 0.405 → 450 > 405 → <b>0.45 > 0.405</b>','0.45 ? 0.405 → 0.450 ? 0.405 → 450 > 405 → <b>0.45 > 0.405</b>'),P('3.08 ? 3.8 → 3.08 ? 3.80 → <b>3.08 < 3.8</b> · 0.70 = 0.7','3.08 ? 3.8 → 3.08 ? 3.80 → <b>3.08 < 3.8</b> · 0.70 = 0.7'),
+     P('2.405, 2.45, 2.045, 2.54, 2.4 → 2.405, 2.450, 2.045, 2.540, 2.400 → <b>2.045, 2.4, 2.405, 2.45, 2.54</b>','2.405, 2.45, 2.045, 2.54, 2.4 → 2.405, 2.450, 2.045, 2.540, 2.400 → <b>2.045, 2.4, 2.405, 2.45, 2.54</b>')],
+    warn:P('A longer number is NOT bigger: 0.405 < 0.45. In the worksheet 2.045 was nearly last — it is the smallest.','Длиннее — не значит больше: 0.405 < 0.45. В листе 2.045 стояло почти последним — а оно самое маленькое.')},
+   {h:P('Rounding decimals','Округление десятичных'),idea:P('Keep the digits you need, look at the NEXT digit: 0–4 keep, 5–9 add 1. Everything after is dropped — the number gets SHORTER.','Оставь нужные цифры, посмотри на СЛЕДУЮЩУЮ: 0–4 — оставляем, 5–9 — прибавляем 1. Остальное отбрасываем — число становится КОРОЧЕ.'),
+    table:{head:['number · число','round to · до','','answer · ответ'],rows:[['6.384','whole · целых','6 | .384','6'],['14.726','1 d.p.','14.7 | 26','14.7'],['0.5982','2 d.p.','0.59 | 82 → 0.59 + 0.01','0.60'],['3.1495','3 d.p.','3.149 | 5 → 3.149 + 0.001','3.150'],['1.5032','1 d.p. / 2 d.p.','1.5 | 032 · 1.50 | 32','1.5 / 1.50']]},
+    warn:P('Worksheet: 6.384 → 6.401 ✗ · 0.5982 → 0.6082 ✗ · 3.1495 → 3.1000 ✗. Rounding never adds new digits.','В листе: 6.384 → 6.401 ✗ · 0.5982 → 0.6082 ✗ · 3.1495 → 3.1000 ✗. При округлении новые цифры не появляются.'),
+    tip:['1.5 or 1.50? · 1.5 или 1.50?','Same value — a 0 at the END after the point changes nothing. But 1.50 also tells the hundredths, so it is more accurate. Prices: €1.50.','Значение одно и то же — ноль в КОНЦЕ после точки ничего не меняет. Но 1.50 сообщает ещё и сотые, поэтому точнее. Цены: 1.50 €.']},
+   {h:P('Reading a number line','Числовая прямая'),viz:()=>nlineSvg(2.3,12,'B'),text:[P('Between 2.3 and 2.4 there are 5 small steps → one step = 0.1 ÷ 5 = <b>0.02</b>. B is 2 small steps after 2.5 → 2.5 + 2 × 0.02 = <b>2.54</b>.','Между 2.3 и 2.4 — 5 маленьких шагов → один шаг = 0.1 ÷ 5 = <b>0.02</b>. B — на 2 шажка после 2.5 → 2.5 + 2 × 0.02 = <b>2.54</b>.')]},
+   {h:P('× and ÷ by a whole number','× и ÷ на целое число'),steps:[P('4.2 × 6: 42 × 6 = 252; the question has 1 decimal place → <b>25.2</b>','4.2 × 6: 42 × 6 = 252; в примере 1 знак после точки → <b>25.2</b>'),
+     P('14.8 ÷ 4: divide like 148 ÷ 4 = 37, the point goes straight above the point → <b>3.7</b>. Check: 3.7 × 4 = 14.8 ✓','14.8 ÷ 4: делим как 148 ÷ 4 = 37, точка — прямо над точкой → <b>3.7</b>. Проверка: 3.7 × 4 = 14.8 ✓'),
+     P('19.5 ÷ 6: 19 ÷ 6 = 3 r 1 → point → 15 ÷ 6 = 2 r 3 → write a 0 → 30 ÷ 6 = 5 → <b>3.25 m</b>','19.5 ÷ 6: 19 ÷ 6 = 3 ост. 1 → точка → 15 ÷ 6 = 2 ост. 3 → дописываем 0 → 30 ÷ 6 = 5 → <b>3.25 м</b>')],
+    warn:P('Worksheet: 14.8 ÷ 4 = 37 ✗ and 19.5 ÷ 6 = 32.3 ✗ — the point was lost. Estimate first: 15 ÷ 4 ≈ 4, so 37 is impossible.','В листе: 14.8 ÷ 4 = 37 ✗ и 19.5 ÷ 6 = 32.3 ✗ — потерялась точка. Сначала прикинь: 15 ÷ 4 ≈ 4, значит 37 быть не может.'),
+    tip:['× and ÷ by 10, 100, 1000','3.54 × 100 = 354 (digits move 2 places to the left) · 82.5 ÷ 10 = 8.25 (1 place to the right).','3.54 × 100 = 354 (цифры сдвигаются на 2 места влево) · 82.5 ÷ 10 = 8.25 (на 1 место вправо).']},
+   {h:P('Decimals ⇄ fractions','Десятичные ⇄ обыкновенные'),table:{head:['','',''],rows:[['0.7','7/10',''],['0.04','4/100','= 1/25'],['4.75','4 75/100','= 4 3/4'],['9/10','','= 0.9'],['3/5','6/10','= 0.6'],['7/20','35/100','= 0.35'],['3/8','375/1000','= 0.375']]}}],
+  tries:[['0.45 ? 0.405','>'],['0.5982 → 2 d.p.','0.60'],['14.8 ÷ 4','3.7'],['4 tens, 2 ones, 7 hundredths','42.07']]},
+ lines:{title:P('Lines, angles, triangles and quadrilaterals','Прямые, углы, треугольники и четырёхугольники'),pw:9,
+  lead:P('Worksheet “Lines, Angles and Geometric Shapes” (chapter 5).','Worksheet «Lines, Angles and Geometric Shapes» (глава 5).'),
+  blocks:[
+   {h:P('Words','Слова'),table:{head:['word','meaning','по-русски'],rows:TERMS.map(t=>[`<b>${t[0]}</b>`,t[2],`${t[1]}: ${t[3]}`])},
+    warn:P('Worksheet: ray and line segment were mixed up. Ray = ONE endpoint, line segment = TWO endpoints.','В листе перепутаны луч и отрезок. Луч — ОДИН конец, отрезок — ДВА конца.')},
+   {h:P('Types of angles','Виды углов'),table:{head:['type','size','по-русски'],rows:[['acute','less than 90°','острый'],['right','exactly 90°','прямой'],['obtuse','between 90° and 180°','тупой'],['straight','exactly 180°','развёрнутый'],['reflex','between 180° and 360°','больше развёрнутого'],['revolution','exactly 360°','полный оборот']]}},
+   {h:P('Naming an angle and measuring it','Как назвать и измерить угол'),viz:()=>angSvg(55,['A','B','C']),
+    idea:P('Three letters with the VERTEX in the MIDDLE: this is ∠ABC (or ∠CBA). The name is letters — “acute” is the type, not the name.','Три буквы, ВЕРШИНА в СЕРЕДИНЕ: это ∠ABC (или ∠CBA). Имя — это буквы; «acute» — вид угла, а не имя.'),
+    steps:[P('Protractor: centre on the vertex, zero line along one arm.','Транспортир: центр — на вершину, нулевая линия — вдоль одной стороны.'),P('Read the scale that starts at 0 on that arm.','Читай тот ряд чисел, который начинается с 0 на этой стороне.'),P('Check by eye: acute → the smaller number (55°, not 125°); obtuse → the bigger one.','Проверь на глаз: острый → меньшее число (55°, а не 125°); тупой → большее.')]},
+   {h:P('Angle facts','Свойства углов'),table:{head:['fact · правило','sum · сумма','example · пример'],rows:[['parts of a right angle · части прямого угла','90°','37 + x = 90 → x = 53°'],['on a straight line · на прямой','180°','128 + y = 180 → y = 52°'],['around a point · вокруг точки','360°','145 + 95 + z = 360 → z = 120°'],['vertically opposite · вертикальные','equal · равны','64° → 116°, 64°, 116°'],['in a triangle · в треугольнике','180°','50 + 60 + ? = 180 → 70°']]},viz:()=>crossSvg(64,0)},
+   {h:P('Diagram problems','Задачи с чертежами'),steps:[P('Diagram A: 52° + 90° + b = 180° → <b>b = 38°</b> (128° forgot the right angle).','Чертёж A: 52° + 90° + b = 180° → <b>b = 38°</b> (128° — забыт прямой угол).'),
+     P('Diagram B: a and 112° lie on the straight line CD → a = 180 − 112 = <b>68°</b>.','Чертёж B: a и 112° лежат на прямой CD → a = 180 − 112 = <b>68°</b>.'),P('Above line AB: a + 38° + c = 180° → c = 180 − 68 − 38 = <b>74°</b>.','Над прямой AB: a + 38° + c = 180° → c = 180 − 68 − 38 = <b>74°</b>.')],
+    tip:['How to start · С чего начать','Find a straight line or a point first and write the equation: “… + … + … = 180”.','Сначала найди прямую или точку и запиши уравнение: «… + … + … = 180».']},
+   {h:P('Triangles by sides','Треугольники по сторонам'),table:{head:['','',''],rows:[['equilateral','3 equal sides · 3 равные стороны','8, 8, 8'],['isosceles','2 equal sides · 2 равные стороны','6, 6, 9'],['scalene','no equal sides · все разные','5, 12, 13']]}},
+   {h:P('Special quadrilaterals','Особые четырёхугольники'),table:{head:['','',''],rows:QR.map(q=>[`<b>${q[0]}</b>`,q[2],`${q[1]}: ${q[3]}`])},
+    warn:P('Worksheet: the kite was called a “pentagon”. A kite has 4 sides; a pentagon has 5. Regular polygon = all sides AND all angles equal.','В листе kite назван «pentagon». У kite 4 стороны, у пятиугольника — 5. Правильный многоугольник — равны все стороны И все углы.')}],
+  tries:[['37° + x = 90°','53°'],['145° + 95° + z = 360°','120°'],['6 cm, 6 cm, 9 cm','isosceles'],['2 pairs of adjacent equal sides, no parallel','kite']]},
  decfrac:{title:P('Decimals ⇄ fractions, adding & subtracting decimals','Десятичные ⇄ обыкновенные дроби, сложение и вычитание десятичных'),pw:7,
   lead:P('Unit 4 (4.12–4.14): change decimals to fractions and back, and add and subtract decimals in columns.','Unit 4 (4.12–4.14): переводим десятичные в обыкновенные и обратно, складываем и вычитаем столбиком.'),
   blocks:[
@@ -2848,7 +3160,7 @@ const TH={
     steps:[P('3x + 5 = 20','3x + 5 = 20'),P('Undo + 5: subtract 5 from both sides → 3x = 15','Убираем + 5: вычитаем 5 из обеих частей → 3x = 15'),P('Undo × 3: divide both sides by 3 → <b>x = 5</b>','Убираем × 3: делим обе части на 3 → <b>x = 5</b>')],tip:['Check · Проверка','3 × 5 + 5 = 20 ✓','3 × 5 + 5 = 20 ✓']}],
   tries:[['Next · Дальше: 5, 9, 13, …','17'],['nth term of · n-й член 2, 5, 8, 11','3n − 1'],['2x − 4 = 10','2x = 14, x = 7'],['b = 3: 4b + 2','14']]}
 };
-const THLIST=[['decfrac','Decimals ⇄ fractions','Десятичные ⇄ обыкновенные дроби'],['solids','3D shapes & nets','Объёмные фигуры и развёртки'],['poly','Polygons & quadrilaterals','Многоугольники и четырёхугольники'],['geom','Angles & shapes','Углы и фигуры'],['theory','HCF & LCM','НОД и НОК'],['divis','Divisibility','Признаки делимости'],['factors','Factors & primes','Делители и простые'],['thFrac','Fractions','Дроби'],['thDec','Decimals','Десятичные'],['place','Place value & rounding','Разряды и округление'],['pct','Percentages','Проценты'],['ratio','Ratio','Пропорции'],['measure','Measurement','Измерения'],['data','Statistics','Статистика'],['alg','Algebra','Алгебра'],['ops','Written methods','Письменные вычисления'],['intneg','Integers','Целые числа'],['bodmas','Order of operations','Порядок действий']];
+const THLIST=[['rev1','Term 1 test revision','Повторение к тесту за триместр'],['decws','Decimals: place value, rounding, × ÷','Десятичные: разряды, округление, × и ÷'],['lines','Lines, angles & shapes','Прямые, углы и фигуры'],['decfrac','Decimals ⇄ fractions','Десятичные ⇄ обыкновенные дроби'],['solids','3D shapes & nets','Объёмные фигуры и развёртки'],['poly','Polygons & quadrilaterals','Многоугольники и четырёхугольники'],['geom','Angles & shapes','Углы и фигуры'],['theory','HCF & LCM','НОД и НОК'],['divis','Divisibility','Признаки делимости'],['factors','Factors & primes','Делители и простые'],['thFrac','Fractions','Дроби'],['thDec','Decimals','Десятичные'],['place','Place value & rounding','Разряды и округление'],['pct','Percentages','Проценты'],['ratio','Ratio','Пропорции'],['measure','Measurement','Измерения'],['data','Statistics','Статистика'],['alg','Algebra','Алгебра'],['ops','Written methods','Письменные вычисления'],['intneg','Integers','Целые числа'],['bodmas','Order of operations','Порядок действий']];
 function renderTheory(key){
   const T=TH[key];
   const tbl=t=>`<div class="pvwrap"><table class="pv units">${t.head.some(Boolean)?`<tr>${t.head.map(h=>`<th>${h}</th>`).join('')}</tr>`:''}${t.rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
@@ -2951,6 +3263,7 @@ const GX={
   exObj:XS(B('Count on in jumps. An hour has 60 minutes, not 100.','Считай прыжками. В часе 60 минут, а не 100.'),[B(`${h}:${p(m)} → ${h+1}:00 = ${a1} min`,`${h}:${p(m)} → ${h+1}:00 = ${a1} мин`),...(full?[B(`${h+1}:00 → ${h+1+full/60}:00 = ${full} min`,`${h+1}:00 → ${h+1+full/60}:00 = ${full} мин`)]:[]),B(`then ${last} min more to ${eh}:${p(em)}`,`потом ещё ${last} мин до ${eh}:${p(em)}`),B(`${a1}${full?' + '+full:''} + ${last} = ${dur} min`,`${a1}${full?' + '+full:''} + ${last} = ${dur} мин`)])})}
 };
 const TOPIC_GENS={
+ rev1:Object.values(G10),decws:Object.values(G8),lines:Object.values(G9),
  decfrac:Object.values(G7),solids:Object.values(G6),
  poly:Object.values(G5),
  intneg:[G0.iadd,G0.isub,G0.imul,G0.idiv],bodmas:[G0.ops,GX.ops2],theory:[G1.hcf,G1.lcm],divis:[G1.divis],
